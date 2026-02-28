@@ -2,6 +2,7 @@ import gleam/option
 import gleam/result
 import gleam/string
 import workos/api_key
+import workos/authentication
 import workos/config
 import workos/feature_flag
 import workos/jwt
@@ -10,6 +11,14 @@ import workos/session
 import workos/user
 import workos/types.{
   ConfigError,
+  type AuthenticateWithCode,
+  type AuthenticateWithEmailVerification,
+  type AuthenticateWithMagicAuth,
+  type AuthenticateWithOrganizationSelection,
+  type AuthenticateWithPassword,
+  type AuthenticateWithRefreshToken,
+  type AuthenticateWithTotp,
+  type AuthenticationResponse,
   type ApiKey,
   type ApiKeyList,
   type CreateApiKeyForOrganization,
@@ -33,6 +42,33 @@ import workos/types.{
 
 pub type UserManagement {
   UserManagement(
+    authenticate_with_code: fn(AuthenticateWithCode) -> Result(
+      AuthenticationResponse,
+      WorkosError,
+    ),
+    authenticate_with_email_verification: fn(AuthenticateWithEmailVerification) -> Result(
+      AuthenticationResponse,
+      WorkosError,
+    ),
+    authenticate_with_magic_auth: fn(AuthenticateWithMagicAuth) -> Result(
+      AuthenticationResponse,
+      WorkosError,
+    ),
+    authenticate_with_organization_selection: fn(
+      AuthenticateWithOrganizationSelection,
+    ) -> Result(AuthenticationResponse, WorkosError),
+    authenticate_with_password: fn(AuthenticateWithPassword) -> Result(
+      AuthenticationResponse,
+      WorkosError,
+    ),
+    authenticate_with_refresh_token: fn(AuthenticateWithRefreshToken) -> Result(
+      AuthenticationResponse,
+      WorkosError,
+    ),
+    authenticate_with_totp: fn(AuthenticateWithTotp) -> Result(
+      AuthenticationResponse,
+      WorkosError,
+    ),
     create_user: fn(CreateUser) -> Result(ManagedUser, WorkosError),
     delete_user: fn(String) -> Result(Nil, WorkosError),
     get_user_by_external_id: fn(String) -> Result(ManagedUser, WorkosError),
@@ -141,7 +177,27 @@ const placeholder_cookie_secret = "wisp_workos_placeholder_cookie_secret"
 /// }
 /// ```
 pub fn new(api_key: String) -> Result(Client, WorkosError) {
-  use cfg <- result.try(build_config(api_key))
+  use cfg <- result.try(build_config(api_key, placeholder_client_id))
+  Ok(
+    Client(
+      user_management: user_management(cfg),
+      org_management: org_management(cfg),
+      api_management: api_management(cfg),
+      feature_management: feature_management(cfg),
+      session_management: session_management(cfg),
+    ),
+  )
+}
+
+/// Creates a WorkOS client from an API key and client ID.
+///
+/// Use this constructor when calling AuthKit authentication endpoints that
+/// require `client_id`.
+pub fn new_with_client_id(
+  api_key: String,
+  client_id: String,
+) -> Result(Client, WorkosError) {
+  use cfg <- result.try(build_config(api_key, client_id))
   Ok(
     Client(
       user_management: user_management(cfg),
@@ -155,6 +211,29 @@ pub fn new(api_key: String) -> Result(Client, WorkosError) {
 
 fn user_management(cfg: config.Config) -> UserManagement {
   UserManagement(
+    authenticate_with_code: fn(input: AuthenticateWithCode) {
+      authentication.authenticate_with_code(cfg, input)
+    },
+    authenticate_with_email_verification: fn(input: AuthenticateWithEmailVerification) {
+      authentication.authenticate_with_email_verification(cfg, input)
+    },
+    authenticate_with_magic_auth: fn(input: AuthenticateWithMagicAuth) {
+      authentication.authenticate_with_magic_auth(cfg, input)
+    },
+    authenticate_with_organization_selection: fn(
+      input: AuthenticateWithOrganizationSelection,
+    ) {
+      authentication.authenticate_with_organization_selection(cfg, input)
+    },
+    authenticate_with_password: fn(input: AuthenticateWithPassword) {
+      authentication.authenticate_with_password(cfg, input)
+    },
+    authenticate_with_refresh_token: fn(input: AuthenticateWithRefreshToken) {
+      authentication.authenticate_with_refresh_token(cfg, input)
+    },
+    authenticate_with_totp: fn(input: AuthenticateWithTotp) {
+      authentication.authenticate_with_totp(cfg, input)
+    },
     create_user: fn(input: CreateUser) {
       user.create(cfg, input)
     },
@@ -247,9 +326,9 @@ fn session_management(cfg: config.Config) -> SessionManagement {
   )
 }
 
-fn build_config(api_key: String) -> Result(config.Config, WorkosError) {
+fn build_config(api_key: String, client_id: String) -> Result(config.Config, WorkosError) {
   config.new(
-    client_id: placeholder_client_id,
+    client_id: client_id,
     api_key: api_key,
     redirect_uri: placeholder_redirect_uri,
     cookie_secret: placeholder_cookie_secret,

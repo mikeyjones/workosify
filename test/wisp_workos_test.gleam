@@ -18,6 +18,11 @@ pub fn new_client_creates_manager_groups_test() {
 
 }
 
+pub fn new_with_client_id_initializes_client_test() {
+  let assert Ok(client) = workos.new_with_client_id("sk_test_123", "client_123")
+  let _ = client.user_management
+}
+
 pub fn update_user_accepts_typed_payload_test() {
   let assert Ok(client) = workos.new("sk_test_123")
   let input =
@@ -46,6 +51,29 @@ pub fn list_users_accepts_typed_payload_test() {
     )
 
   let _ = client.user_management.list_users(filters)
+}
+
+pub fn user_management_exposes_authentication_helpers_test() {
+  let assert Ok(client) = workos.new("sk_test_123")
+
+  let code_input =
+    types.AuthenticateWithCode(
+      code: "code_123",
+      code_verifier: option.Some("verifier_123"),
+      invitation_token: option.None,
+      ip_address: option.Some("192.0.2.1"),
+      user_agent: option.Some("Mozilla/5.0"),
+    )
+  let _ = client.user_management.authenticate_with_code(code_input)
+
+  let refresh_input =
+    types.AuthenticateWithRefreshToken(
+      refresh_token: "refresh_123",
+      organization_id: option.None,
+      ip_address: option.None,
+      user_agent: option.None,
+    )
+  let _ = client.user_management.authenticate_with_refresh_token(refresh_input)
 }
 
 pub fn create_and_update_organization_accept_typed_payloads_test() {

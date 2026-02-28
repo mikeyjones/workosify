@@ -14,6 +14,8 @@ import workos/types
 
 pub fn main() -> Nil {
   let assert Ok(client) = workos.new("sk_test_123")
+  let assert Ok(auth_client) =
+    workos.new_with_client_id("sk_test_123", "client_123")
 
   // Example: user management API
   let create_user_input =
@@ -37,6 +39,18 @@ pub fn main() -> Nil {
   // Example: organizations API
   let _orgs =
     client.org_management.list_organizations(option.None)
+
+  // Example: AuthKit authentication API
+  let auth_input =
+    types.AuthenticateWithPassword(
+      email: "marcelina@example.com",
+      password: "s3cret",
+      invitation_token: option.None,
+      ip_address: option.None,
+      user_agent: option.None,
+    )
+  let _auth_result =
+    auth_client.user_management.authenticate_with_password(auth_input)
 }
 ```
 

@@ -210,6 +210,24 @@ pub type ManagedUserList {
   )
 }
 
+pub type Impersonator {
+  Impersonator(
+    email: Option(String),
+    reason: Option(String),
+  )
+}
+
+pub type AuthenticationResponse {
+  AuthenticationResponse(
+    user: ManagedUser,
+    organization_id: Option(String),
+    access_token: Option(String),
+    refresh_token: Option(String),
+    authentication_method: Option(String),
+    impersonator: Option(Impersonator),
+  )
+}
+
 pub type CreateUser {
   CreateUser(
     email: String,
@@ -242,6 +260,73 @@ pub type ListUsers {
   ListUsers(
     email: Option(String),
     organization_id: Option(String),
+  )
+}
+
+pub type AuthenticateWithCode {
+  AuthenticateWithCode(
+    code: String,
+    code_verifier: Option(String),
+    invitation_token: Option(String),
+    ip_address: Option(String),
+    user_agent: Option(String),
+  )
+}
+
+pub type AuthenticateWithEmailVerification {
+  AuthenticateWithEmailVerification(
+    code: String,
+    pending_authentication_token: String,
+    ip_address: Option(String),
+    user_agent: Option(String),
+  )
+}
+
+pub type AuthenticateWithMagicAuth {
+  AuthenticateWithMagicAuth(
+    code: String,
+    email: String,
+    invitation_token: Option(String),
+    ip_address: Option(String),
+    user_agent: Option(String),
+  )
+}
+
+pub type AuthenticateWithOrganizationSelection {
+  AuthenticateWithOrganizationSelection(
+    pending_authentication_token: String,
+    organization_id: String,
+    ip_address: Option(String),
+    user_agent: Option(String),
+  )
+}
+
+pub type AuthenticateWithPassword {
+  AuthenticateWithPassword(
+    email: String,
+    password: String,
+    invitation_token: Option(String),
+    ip_address: Option(String),
+    user_agent: Option(String),
+  )
+}
+
+pub type AuthenticateWithRefreshToken {
+  AuthenticateWithRefreshToken(
+    refresh_token: String,
+    organization_id: Option(String),
+    ip_address: Option(String),
+    user_agent: Option(String),
+  )
+}
+
+pub type AuthenticateWithTotp {
+  AuthenticateWithTotp(
+    code: String,
+    authentication_challenge_id: String,
+    pending_authentication_token: String,
+    ip_address: Option(String),
+    user_agent: Option(String),
   )
 }
 
