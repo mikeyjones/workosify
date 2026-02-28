@@ -135,3 +135,25 @@ pub type ApiKeyList {
     after: Option(String),
   )
 }
+
+pub type FeatureFlag {
+  FeatureFlag(
+    id: String,
+    name: String,
+    slug: String,
+    description: Option(String),
+    tags: List(String),
+    enabled: Bool,
+    default_value: Bool,
+    created_at: String,
+    updated_at: String,
+  )
+}
+
+pub type FeatureFlagList {
+  FeatureFlagList(
+    data: List(FeatureFlag),
+    before: Option(String),
+    after: Option(String),
+  )
+}
