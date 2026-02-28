@@ -10,11 +10,32 @@ import gleam/string
 import gleam/uri
 import workosify/config.{type Config}
 import workosify/types.{
-  type FeatureFlag, type FeatureFlagList, type WorkosError, DecodeError,
-  FeatureFlag, FeatureFlagList, HttpError,
+  type FeatureFlag, type FeatureFlagList, type ManagedUser, type WorkosError,
+  DecodeError, FeatureFlag, FeatureFlagList, HttpError,
 }
 
 const feature_flags_path = "/feature-flags"
+
+pub fn run_if_enabled(
+  feature_flag: FeatureFlag,
+  callback: fn() -> return_type,
+) -> option.Option(return_type) {
+  case feature_flag.enabled {
+    True -> option.Some(callback())
+    False -> option.None
+  }
+}
+
+pub fn run_if_enabled_or_default(
+  feature_flag: FeatureFlag,
+  callback: fn() -> return_type,
+  default_callback: fn() -> return_type,
+) -> return_type {
+  case feature_flag.enabled {
+    True -> callback()
+    False -> default_callback()
+  }
+}
 
 pub fn list(config: Config) -> Result(FeatureFlagList, WorkosError) {
   use req <- result.try(
