@@ -15,8 +15,11 @@ import workos/types.{
   HttpError,
   ManagedUser,
   ManagedUserList,
+  type CreateUser,
+  type ListUsers,
   type ManagedUser,
   type ManagedUserList,
+  type UpdateUser,
   type WorkosError,
 }
 
@@ -24,14 +27,7 @@ const users_path = "/user_management/users"
 
 pub fn create(
   config: Config,
-  email: String,
-  password: option.Option(String),
-  password_hash: option.Option(String),
-  password_hash_type: option.Option(String),
-  first_name: option.Option(String),
-  last_name: option.Option(String),
-  email_verified: option.Option(Bool),
-  external_id: option.Option(String),
+  input: CreateUser,
 ) -> Result(ManagedUser, WorkosError) {
   use req <- result.try(
     request
@@ -40,14 +36,14 @@ pub fn create(
   )
 
   let body =
-    [#("email", json.string(email))]
-    |> append_optional_string_field("password", password)
-    |> append_optional_string_field("password_hash", password_hash)
-    |> append_optional_string_field("password_hash_type", password_hash_type)
-    |> append_optional_string_field("first_name", first_name)
-    |> append_optional_string_field("last_name", last_name)
-    |> append_optional_bool_field("email_verified", email_verified)
-    |> append_optional_string_field("external_id", external_id)
+    [#("email", json.string(input.email))]
+    |> append_optional_string_field("password", input.password)
+    |> append_optional_string_field("password_hash", input.password_hash)
+    |> append_optional_string_field("password_hash_type", input.password_hash_type)
+    |> append_optional_string_field("first_name", input.first_name)
+    |> append_optional_string_field("last_name", input.last_name)
+    |> append_optional_bool_field("email_verified", input.email_verified)
+    |> append_optional_string_field("external_id", input.external_id)
     |> json.object
     |> json.to_string
 
@@ -170,12 +166,15 @@ pub fn get_by_id(config: Config, user_id: String) -> Result(ManagedUser, WorkosE
 
 pub fn list(
   config: Config,
-  email: option.Option(String),
-  organization_id: option.Option(String),
+  input: ListUsers,
 ) -> Result(ManagedUserList, WorkosError) {
   use req <- result.try(
     request
-    .to(config.api_base_url <> users_path <> list_query(email, organization_id))
+    .to(
+      config.api_base_url
+        <> users_path
+        <> list_query(input.email, input.organization_id),
+    )
     |> result.map_error(fn(_) { HttpError("Invalid WorkOS users endpoint URL") }),
   )
 
@@ -203,34 +202,27 @@ pub fn list(
 
 pub fn update(
   config: Config,
-  user_id: String,
-  email: option.Option(String),
-  first_name: option.Option(String),
-  last_name: option.Option(String),
-  email_verified: option.Option(Bool),
-  password: option.Option(String),
-  password_hash: option.Option(String),
-  password_hash_type: option.Option(String),
-  external_id: option.Option(String),
-  locale: option.Option(String),
+  input: UpdateUser,
 ) -> Result(ManagedUser, WorkosError) {
   use req <- result.try(
     request
-    .to(config.api_base_url <> users_path <> "/" <> uri.percent_encode(user_id))
+    .to(
+      config.api_base_url <> users_path <> "/" <> uri.percent_encode(input.user_id),
+    )
     |> result.map_error(fn(_) { HttpError("Invalid WorkOS user endpoint URL") }),
   )
 
   let body =
     []
-    |> append_optional_string_field("email", email)
-    |> append_optional_string_field("first_name", first_name)
-    |> append_optional_string_field("last_name", last_name)
-    |> append_optional_bool_field("email_verified", email_verified)
-    |> append_optional_string_field("password", password)
-    |> append_optional_string_field("password_hash", password_hash)
-    |> append_optional_string_field("password_hash_type", password_hash_type)
-    |> append_optional_string_field("external_id", external_id)
-    |> append_optional_string_field("locale", locale)
+    |> append_optional_string_field("email", input.email)
+    |> append_optional_string_field("first_name", input.first_name)
+    |> append_optional_string_field("last_name", input.last_name)
+    |> append_optional_bool_field("email_verified", input.email_verified)
+    |> append_optional_string_field("password", input.password)
+    |> append_optional_string_field("password_hash", input.password_hash)
+    |> append_optional_string_field("password_hash_type", input.password_hash_type)
+    |> append_optional_string_field("external_id", input.external_id)
+    |> append_optional_string_field("locale", input.locale)
     |> json.object
     |> json.to_string
 

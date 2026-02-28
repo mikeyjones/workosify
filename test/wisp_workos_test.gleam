@@ -1,13 +1,86 @@
 import gleeunit
+import gleam/json
+import gleam/option
+import workos
+import workos/types
 
 pub fn main() -> Nil {
   gleeunit.main()
 }
 
-// gleeunit test functions end in `_test`
-pub fn hello_world_test() {
-  let name = "Joe"
-  let greeting = "Hello, " <> name <> "!"
+pub fn new_client_creates_manager_groups_test() {
+  let assert Ok(client) = workos.new("sk_test_123")
+  let _ = client.user_management
+  let _ = client.org_management
+  let _ = client.api_management
+  let _ = client.feature_management
 
-  assert greeting == "Hello, Joe!"
+}
+
+pub fn update_user_accepts_typed_payload_test() {
+  let assert Ok(client) = workos.new("sk_test_123")
+  let input =
+    types.UpdateUser(
+      user_id: "user_123",
+      email: option.None,
+      first_name: option.Some("Marcelina"),
+      last_name: option.Some("Davis"),
+      email_verified: option.None,
+      password: option.None,
+      password_hash: option.None,
+      password_hash_type: option.None,
+      external_id: option.None,
+      locale: option.Some("en-US"),
+    )
+
+  let _ = client.user_management.update_user(input)
+}
+
+pub fn list_users_accepts_typed_payload_test() {
+  let assert Ok(client) = workos.new("sk_test_123")
+  let filters =
+    types.ListUsers(
+      email: option.Some("marcelina@example.com"),
+      organization_id: option.None,
+    )
+
+  let _ = client.user_management.list_users(filters)
+}
+
+pub fn create_and_update_organization_accept_typed_payloads_test() {
+  let assert Ok(client) = workos.new("sk_test_123")
+
+  let create_input =
+    types.CreateOrganization(
+      name: "Foo Corp",
+      domain_data: option.Some([
+        types.OrganizationDomainInput(domain: "foo-corp.com", state: "pending"),
+      ]),
+      external_id: option.Some("external_123"),
+      metadata: option.Some(json.object([#("tier", json.string("diamond"))])),
+    )
+  let _ = client.org_management.create_organization(create_input)
+
+  let update_input =
+    types.UpdateOrganization(
+      organization_id: "org_123",
+      name: option.Some("Foo Corp Updated"),
+      domain_data: option.None,
+      stripe_customer_id: option.Some("cus_123"),
+      external_id: option.None,
+      metadata: option.Some(json.object([#("tier", json.string("platinum"))])),
+    )
+  let _ = client.org_management.update_organization(update_input)
+}
+
+pub fn create_api_key_for_organization_accepts_typed_payload_test() {
+  let assert Ok(client) = workos.new("sk_test_123")
+  let input =
+    types.CreateApiKeyForOrganization(
+      organization_id: "org_123",
+      name: "Production API Key",
+      permissions: option.Some(["posts:read", "posts:write"]),
+    )
+
+  let _ = client.api_management.create_api_key_for_organization(input)
 }

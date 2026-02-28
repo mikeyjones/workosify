@@ -1,4 +1,5 @@
 import gleam/option.{type Option}
+import gleam/json
 
 pub type WorkosError {
   ConfigError(detail: String)
@@ -140,6 +141,14 @@ pub type ApiKeyList {
   )
 }
 
+pub type CreateApiKeyForOrganization {
+  CreateApiKeyForOrganization(
+    organization_id: String,
+    name: String,
+    permissions: Option(List(String)),
+  )
+}
+
 pub type FeatureFlag {
   FeatureFlag(
     id: String,
@@ -181,6 +190,100 @@ pub type ManagedUser {
 pub type ManagedUserList {
   ManagedUserList(
     data: List(ManagedUser),
+    before: Option(String),
+    after: Option(String),
+  )
+}
+
+pub type CreateUser {
+  CreateUser(
+    email: String,
+    password: Option(String),
+    password_hash: Option(String),
+    password_hash_type: Option(String),
+    first_name: Option(String),
+    last_name: Option(String),
+    email_verified: Option(Bool),
+    external_id: Option(String),
+  )
+}
+
+pub type UpdateUser {
+  UpdateUser(
+    user_id: String,
+    email: Option(String),
+    first_name: Option(String),
+    last_name: Option(String),
+    email_verified: Option(Bool),
+    password: Option(String),
+    password_hash: Option(String),
+    password_hash_type: Option(String),
+    external_id: Option(String),
+    locale: Option(String),
+  )
+}
+
+pub type ListUsers {
+  ListUsers(
+    email: Option(String),
+    organization_id: Option(String),
+  )
+}
+
+pub type OrganizationDomain {
+  OrganizationDomain(
+    id: String,
+    domain: String,
+    organization_id: Option(String),
+    state: Option(String),
+    verification_strategy: Option(String),
+    verification_token: Option(String),
+  )
+}
+
+pub type OrganizationDomainInput {
+  OrganizationDomainInput(
+    domain: String,
+    state: String,
+  )
+}
+
+pub type CreateOrganization {
+  CreateOrganization(
+    name: String,
+    domain_data: Option(List(OrganizationDomainInput)),
+    external_id: Option(String),
+    metadata: Option(json.Json),
+  )
+}
+
+pub type UpdateOrganization {
+  UpdateOrganization(
+    organization_id: String,
+    name: Option(String),
+    domain_data: Option(List(OrganizationDomainInput)),
+    stripe_customer_id: Option(String),
+    external_id: Option(String),
+    metadata: Option(json.Json),
+  )
+}
+
+pub type ManagedOrganization {
+  ManagedOrganization(
+    id: String,
+    name: String,
+    allow_profiles_outside_organization: Option(Bool),
+    created_at: String,
+    updated_at: String,
+    domains: List(OrganizationDomain),
+    stripe_customer_id: Option(String),
+    external_id: Option(String),
+  )
+}
+
+pub type ManagedOrganizationList {
+  ManagedOrganizationList(
+    data: List(ManagedOrganization),
     before: Option(String),
     after: Option(String),
   )

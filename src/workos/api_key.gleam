@@ -18,6 +18,7 @@ import workos/types.{
   type ApiKey,
   type ApiKeyList,
   type ApiKeyOwner,
+  type CreateApiKeyForOrganization,
   type WorkosError,
 }
 
@@ -26,9 +27,7 @@ const organizations_path = "/organizations"
 
 pub fn create_for_organization(
   config: Config,
-  organization_id: String,
-  name: String,
-  permissions: option.Option(List(String)),
+  input: CreateApiKeyForOrganization,
 ) -> Result(ApiKey, WorkosError) {
   use req <- result.try(
     request
@@ -36,7 +35,7 @@ pub fn create_for_organization(
       config.api_base_url
         <> organizations_path
         <> "/"
-        <> uri.percent_encode(organization_id)
+        <> uri.percent_encode(input.organization_id)
         <> api_keys_path,
     )
     |> result.map_error(fn(_) {
@@ -45,8 +44,8 @@ pub fn create_for_organization(
   )
 
   let body =
-    [#("name", json.string(name))]
-    |> append_optional_permissions_field(permissions)
+    [#("name", json.string(input.name))]
+    |> append_optional_permissions_field(input.permissions)
     |> json.object
     |> json.to_string
 

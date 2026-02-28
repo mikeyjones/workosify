@@ -6,11 +6,37 @@
 ```sh
 gleam add wisp_workos@1
 ```
+
 ```gleam
-import wisp_workos
+import gleam/option
+import workos
+import workos/types
 
 pub fn main() -> Nil {
-  // TODO: An example of the project in use
+  let assert Ok(client) = workos.new("sk_test_123")
+
+  // Example: user management API
+  let create_user_input =
+    types.CreateUser(
+      email: "marcelina@example.com",
+      password: option.Some("s3cret"),
+      password_hash: option.None,
+      password_hash_type: option.None,
+      first_name: option.Some("Marcelina"),
+      last_name: option.Some("Davis"),
+      email_verified: option.Some(False),
+      external_id: option.None,
+    )
+  let _create_result =
+    client.user_management.create_user(create_user_input)
+
+  // Example: feature flags API
+  let _flags =
+    client.feature_management.list_feature_flags()
+
+  // Example: organizations API
+  let _orgs =
+    client.org_management.list_organizations(option.None)
 }
 ```
 
