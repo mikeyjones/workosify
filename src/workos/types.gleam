@@ -106,3 +106,32 @@ pub type InvitationList {
     after: Option(String),
   )
 }
+
+pub type ApiKeyOwner {
+  ApiKeyOwner(
+    owner_type: String,
+    id: String,
+  )
+}
+
+pub type ApiKey {
+  ApiKey(
+    id: String,
+    owner: ApiKeyOwner,
+    name: String,
+    value: Option(String),
+    obfuscated_value: String,
+    permissions: List(String),
+    created_at: String,
+    updated_at: String,
+    last_used_at: Option(String),
+  )
+}
+
+pub type ApiKeyList {
+  ApiKeyList(
+    data: List(ApiKey),
+    before: Option(String),
+    after: Option(String),
+  )
+}
