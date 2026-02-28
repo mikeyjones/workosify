@@ -4,7 +4,9 @@ import gleam/string
 import workos/api_key
 import workos/config
 import workos/feature_flag
+import workos/jwt
 import workos/organization
+import workos/session
 import workos/user
 import workos/types.{
   ConfigError,
@@ -14,12 +16,16 @@ import workos/types.{
   type CreateOrganization,
   type FeatureFlag,
   type FeatureFlagList,
+  type ExchangeCodeForSession,
+  type ExchangeRefreshTokenForSession,
   type ManagedOrganization,
   type ManagedOrganizationList,
   type CreateUser,
+  type JwtClaims,
   type ListUsers,
   type ManagedUser,
   type ManagedUserList,
+  type SessionData,
   type UpdateOrganization,
   type UpdateUser,
   type WorkosError,
@@ -80,12 +86,35 @@ pub type FeatureManagement {
   )
 }
 
+pub type SessionManagement {
+  SessionManagement(
+    authorization_url: fn(String) -> String,
+    exchange_code_for_session: fn(ExchangeCodeForSession) -> Result(
+      SessionData,
+      WorkosError,
+    ),
+    exchange_refresh_token_for_session: fn(ExchangeRefreshTokenForSession) -> Result(
+      SessionData,
+      WorkosError,
+    ),
+    verify_access_token: fn(String, Int) -> Result(JwtClaims, WorkosError),
+    authenticate_request: fn(
+      List(#(String, String)),
+      Int,
+    ) -> Result(JwtClaims, WorkosError),
+    require_permission: fn(JwtClaims, String) -> Result(Nil, WorkosError),
+    require_organization: fn(JwtClaims, String) -> Result(Nil, WorkosError),
+    now_unix_seconds: fn() -> Int,
+  )
+}
+
 pub type Client {
   Client(
     user_management: UserManagement,
     org_management: OrgManagement,
     api_management: ApiManagement,
     feature_management: FeatureManagement,
+    session_management: SessionManagement,
   )
 }
 
@@ -119,6 +148,7 @@ pub fn new(api_key: String) -> Result(Client, WorkosError) {
       org_management: org_management(cfg),
       api_management: api_management(cfg),
       feature_management: feature_management(cfg),
+      session_management: session_management(cfg),
     ),
   )
 }
@@ -184,6 +214,36 @@ fn feature_management(cfg: config.Config) -> FeatureManagement {
     get_feature_flag: fn(slug: String) { feature_flag.get_by_slug(cfg, slug) },
     enable_feature_flag: fn(slug: String) { feature_flag.enable(cfg, slug) },
     disable_feature_flag: fn(slug: String) { feature_flag.disable(cfg, slug) },
+  )
+}
+
+fn session_management(cfg: config.Config) -> SessionManagement {
+  SessionManagement(
+    authorization_url: fn(state: String) { session.authorization_url(cfg, state) },
+    exchange_code_for_session: fn(input: ExchangeCodeForSession) {
+      session.exchange_code_for_session(
+        cfg,
+        input.code,
+        input.code_verifier,
+        input.now_unix_seconds,
+      )
+    },
+    exchange_refresh_token_for_session: fn(input: ExchangeRefreshTokenForSession) {
+      session.exchange_refresh_token_for_session(
+        cfg,
+        input.refresh_token,
+        input.now_unix_seconds,
+      )
+    },
+    verify_access_token: fn(token: String, now_unix_seconds: Int) {
+      jwt.verify_access_token(cfg, token, now_unix_seconds)
+    },
+    authenticate_request: fn(headers: List(#(String, String)), now_unix_seconds: Int) {
+      session.authenticate_request(cfg, headers, now_unix_seconds)
+    },
+    require_permission: session.require_permission,
+    require_organization: session.require_organization,
+    now_unix_seconds: session.now_unix_seconds,
   )
 }
 

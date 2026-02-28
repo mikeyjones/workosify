@@ -14,6 +14,7 @@ pub fn new_client_creates_manager_groups_test() {
   let _ = client.org_management
   let _ = client.api_management
   let _ = client.feature_management
+  let _ = client.session_management
 
 }
 
@@ -83,4 +84,27 @@ pub fn create_api_key_for_organization_accepts_typed_payload_test() {
     )
 
   let _ = client.api_management.create_api_key_for_organization(input)
+}
+
+pub fn session_management_exposes_core_helpers_test() {
+  let assert Ok(client) = workos.new("sk_test_123")
+  let _ = client.session_management.now_unix_seconds()
+  let _ = client.session_management.authorization_url("state_abc")
+
+  let exchange_code =
+    types.ExchangeCodeForSession(
+      code: "code_123",
+      code_verifier: option.None,
+      now_unix_seconds: 1_800_000_000,
+    )
+  let _ = client.session_management.exchange_code_for_session(exchange_code)
+
+  let exchange_refresh =
+    types.ExchangeRefreshTokenForSession(
+      refresh_token: "refresh_123",
+      now_unix_seconds: 1_800_000_000,
+    )
+  let _ = client.session_management.exchange_refresh_token_for_session(
+    exchange_refresh,
+  )
 }

@@ -69,6 +69,21 @@ pub type SessionData {
   )
 }
 
+pub type ExchangeCodeForSession {
+  ExchangeCodeForSession(
+    code: String,
+    code_verifier: Option(String),
+    now_unix_seconds: Int,
+  )
+}
+
+pub type ExchangeRefreshTokenForSession {
+  ExchangeRefreshTokenForSession(
+    refresh_token: String,
+    now_unix_seconds: Int,
+  )
+}
+
 pub type JwtClaims {
   JwtClaims(
     sub: String,
