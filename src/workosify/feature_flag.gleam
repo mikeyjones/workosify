@@ -10,7 +10,7 @@ import gleam/string
 import gleam/uri
 import workosify/config.{type Config}
 import workosify/types.{
-  type FeatureFlag, type FeatureFlagList, type ManagedUser, type WorkosError,
+  type FeatureFlag, type FeatureFlagList, type WorkosError,
   DecodeError, FeatureFlag, FeatureFlagList, HttpError,
 }
 

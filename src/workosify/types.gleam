@@ -287,6 +287,42 @@ pub type FeatureFlagList {
   )
 }
 
+pub type Role {
+  Role(
+    id: String,
+    slug: String,
+    name: String,
+    description: Option(String),
+    role_type: String,
+    permissions: List(String),
+    created_at: String,
+    updated_at: String,
+  )
+}
+
+pub type RoleList {
+  RoleList(
+    data: List(Role),
+    before: Option(String),
+    after: Option(String),
+  )
+}
+
+pub type CreateRole {
+  CreateRole(
+    slug: String,
+    name: String,
+    description: Option(String),
+  )
+}
+
+pub type UpdateRole {
+  UpdateRole(
+    name: Option(String),
+    description: Option(String),
+  )
+}
+
 pub type ManagedUser {
   ManagedUser(
     id: String,

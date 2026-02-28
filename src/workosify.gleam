@@ -10,6 +10,7 @@ import workosify/feature_flag
 import workosify/invitation
 import workosify/jwt
 import workosify/organization
+import workosify/role
 import workosify/session
 import workosify/types.{
   type ApiKey, type ApiKeyList, type AuthenticateRequestInput,
@@ -18,25 +19,28 @@ import workosify/types.{
   type AuthenticateWithPassword, type AuthenticateWithRefreshToken,
   type AuthenticateWithTotp, type AuthenticationResponse,
   type AuthorizationUrlInput, type CreateApiKeyForOrganization,
-  type CreateOrganization, type CreateUser, type ExchangeCodeForSession,
+  type CreateOrganization, type CreateRole, type CreateUser,
+  type ExchangeCodeForSession,
   type ExchangeRefreshTokenForSession, type FeatureFlag, type FeatureFlagList,
   type GetLogoutUrl, type GetLogoutUrlFromSealedSession,
   type GetLogoutUrlFromSessionCookie, type Invitation, type InvitationList,
   type JwtClaims, type ListInvitations, type ListUsers, type LoadSealedSession,
   type ManagedOrganization, type ManagedOrganizationList, type ManagedUser,
   type ManagedUserList, type OrganizationDomainInput, type RefreshSealedSession,
-  type ResendInvitation, type SealedSessionRefreshResult, type SendInvitation,
-  type SessionData, type UpdateOrganization, type UpdateUser,
+  type ResendInvitation, type Role, type RoleList,
+  type SealedSessionRefreshResult, type SendInvitation, type SessionData,
+  type UpdateOrganization, type UpdateRole, type UpdateUser,
   type VerifyAccessTokenInput, type WorkosError, AuthenticateRequestInput,
   AuthenticateWithCode, AuthenticateWithEmailVerification,
   AuthenticateWithMagicAuth, AuthenticateWithOrganizationSelection,
   AuthenticateWithPassword, AuthenticateWithRefreshToken, AuthenticateWithTotp,
   AuthorizationUrlInput, ConfigError, CreateApiKeyForOrganization,
-  CreateOrganization, CreateUser, ExchangeCodeForSession,
+  CreateOrganization, CreateRole, CreateUser, ExchangeCodeForSession,
   ExchangeRefreshTokenForSession, GetLogoutUrl, GetLogoutUrlFromSealedSession,
   GetLogoutUrlFromSessionCookie, ListInvitations, ListUsers, LoadSealedSession,
   OrganizationDomainInput, RefreshSealedSession, ResendInvitation,
-  SendInvitation, UpdateOrganization, UpdateUser, VerifyAccessTokenInput,
+  SendInvitation, UpdateOrganization, UpdateRole, UpdateUser,
+  VerifyAccessTokenInput,
 }
 import workosify/user
 
@@ -132,12 +136,37 @@ pub type FeatureManagement {
   )
 }
 
+pub type RoleManagement {
+  RoleManagement(
+    list_environment_roles: fn() -> Result(RoleList, WorkosError),
+    get_environment_role: fn(String) -> Result(Role, WorkosError),
+    create_environment_role: fn(CreateRole) -> Result(Role, WorkosError),
+    update_environment_role: fn(String, UpdateRole) -> Result(Role, WorkosError),
+    set_environment_role_permissions: fn(String, List(String)) ->
+      Result(Role, WorkosError),
+    add_environment_role_permission: fn(String, String) -> Result(Role, WorkosError),
+    list_organization_roles: fn(String) -> Result(RoleList, WorkosError),
+    get_organization_role: fn(String, String) -> Result(Role, WorkosError),
+    create_organization_role: fn(String, CreateRole) -> Result(Role, WorkosError),
+    update_organization_role: fn(String, String, UpdateRole) ->
+      Result(Role, WorkosError),
+    delete_organization_role: fn(String, String) -> Result(Nil, WorkosError),
+    set_organization_role_permissions: fn(String, String, List(String)) ->
+      Result(Role, WorkosError),
+    add_organization_role_permission: fn(String, String, String) ->
+      Result(Role, WorkosError),
+    remove_organization_role_permission: fn(String, String, String) ->
+      Result(Role, WorkosError),
+  )
+}
+
 pub type Client {
   Client(
     user_management: UserManagement,
     org_management: OrgManagement,
     api_management: ApiManagement,
     feature_management: FeatureManagement,
+    role_management: RoleManagement,
   )
 }
 
@@ -170,6 +199,7 @@ pub fn new(api_key: String) -> Result(Client, WorkosError) {
     org_management: org_management(api_key),
     api_management: api_management(api_key),
     feature_management: feature_management(api_key),
+    role_management: role_management(api_key),
   ))
 }
 
@@ -432,6 +462,21 @@ pub fn create_api_key_for_organization_input(
     name: name,
     permissions: permissions,
   )
+}
+
+pub fn create_role_input(
+  slug: String,
+  name: String,
+  description: option.Option(String),
+) -> CreateRole {
+  CreateRole(slug: slug, name: name, description: description)
+}
+
+pub fn update_role_input(
+  name: option.Option(String),
+  description: option.Option(String),
+) -> UpdateRole {
+  UpdateRole(name: name, description: description)
 }
 
 pub fn authenticate_with_code_input(
@@ -931,6 +976,96 @@ fn feature_management(api_key: String) -> FeatureManagement {
     disable_feature_flag: fn(slug: String) {
       use cfg <- result.try(config_for(api_key, option.None))
       feature_flag.disable(cfg, slug)
+    },
+  )
+}
+
+fn role_management(api_key: String) -> RoleManagement {
+  RoleManagement(
+    list_environment_roles: fn() {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.list_environment(cfg)
+    },
+    get_environment_role: fn(role_slug: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.get_environment_by_slug(cfg, role_slug)
+    },
+    create_environment_role: fn(input: CreateRole) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.create_environment(cfg, input)
+    },
+    update_environment_role: fn(role_slug: String, input: UpdateRole) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.update_environment(cfg, role_slug, input)
+    },
+    set_environment_role_permissions: fn(
+      role_slug: String,
+      permissions: List(String),
+    ) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.set_environment_permissions(cfg, role_slug, permissions)
+    },
+    add_environment_role_permission: fn(role_slug: String, permission_slug: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.add_environment_permission(cfg, role_slug, permission_slug)
+    },
+    list_organization_roles: fn(organization_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.list_organization(cfg, organization_id)
+    },
+    get_organization_role: fn(organization_id: String, role_slug: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.get_organization_by_slug(cfg, organization_id, role_slug)
+    },
+    create_organization_role: fn(organization_id: String, input: CreateRole) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.create_organization(cfg, organization_id, input)
+    },
+    update_organization_role: fn(
+      organization_id: String,
+      role_slug: String,
+      input: UpdateRole,
+    ) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.update_organization(cfg, organization_id, role_slug, input)
+    },
+    delete_organization_role: fn(organization_id: String, role_slug: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.delete_organization(cfg, organization_id, role_slug)
+    },
+    set_organization_role_permissions: fn(
+      organization_id: String,
+      role_slug: String,
+      permissions: List(String),
+    ) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.set_organization_permissions(cfg, organization_id, role_slug, permissions)
+    },
+    add_organization_role_permission: fn(
+      organization_id: String,
+      role_slug: String,
+      permission_slug: String,
+    ) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.add_organization_permission(
+        cfg,
+        organization_id,
+        role_slug,
+        permission_slug,
+      )
+    },
+    remove_organization_role_permission: fn(
+      organization_id: String,
+      role_slug: String,
+      permission_slug: String,
+    ) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      role.remove_organization_permission(
+        cfg,
+        organization_id,
+        role_slug,
+        permission_slug,
+      )
     },
   )
 }
