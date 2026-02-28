@@ -1,8 +1,8 @@
+import gleam/http/cookie
 import gleam/json
 import gleam/option
 import gleam/result
 import gleam/string
-import gleam/http/cookie
 import workos/api_key
 import workos/authentication
 import workos/config
@@ -11,109 +11,53 @@ import workos/invitation
 import workos/jwt
 import workos/organization
 import workos/session
-import workos/user
 import workos/types.{
-  AuthenticateRequestInput,
-  AuthenticateWithCode,
-  AuthenticateWithEmailVerification,
-  AuthenticateWithMagicAuth,
-  AuthenticateWithOrganizationSelection,
-  AuthenticateWithPassword,
-  AuthenticateWithRefreshToken,
-  AuthenticateWithTotp,
-  AuthorizationUrlInput,
-  ConfigError,
-  CreateApiKeyForOrganization,
-  CreateOrganization,
-  CreateUser,
-  ExchangeCodeForSession,
-  ExchangeRefreshTokenForSession,
-  GetLogoutUrl,
-  GetLogoutUrlFromSealedSession,
-  GetLogoutUrlFromSessionCookie,
-  ListInvitations,
-  ListUsers,
-  LoadSealedSession,
-  OrganizationDomainInput,
-  RefreshSealedSession,
-  ResendInvitation,
-  SendInvitation,
-  UpdateOrganization,
-  UpdateUser,
-  VerifyAccessTokenInput,
-  type AuthenticateWithCode,
-  type AuthenticateWithEmailVerification,
-  type AuthenticateWithMagicAuth,
-  type AuthenticateWithOrganizationSelection,
-  type AuthenticateWithPassword,
-  type AuthenticateWithRefreshToken,
-  type AuthenticateWithTotp,
-  type AuthenticationResponse,
-  type AuthenticateRequestInput,
-  type ApiKey,
-  type ApiKeyList,
-  type AuthorizationUrlInput,
-  type CreateApiKeyForOrganization,
-  type CreateOrganization,
-  type FeatureFlag,
-  type FeatureFlagList,
-  type ExchangeCodeForSession,
-  type ExchangeRefreshTokenForSession,
-  type GetLogoutUrlFromSealedSession,
-  type GetLogoutUrl,
-  type GetLogoutUrlFromSessionCookie,
-  type LoadSealedSession,
-  type ManagedOrganization,
-  type ManagedOrganizationList,
-  type OrganizationDomainInput,
-  type VerifyAccessTokenInput,
-  type SealedSessionRefreshResult,
-  type RefreshSealedSession,
-  type CreateUser,
-  type JwtClaims,
-  type ListUsers,
-  type ListInvitations,
-  type ManagedUser,
-  type ManagedUserList,
-  type Invitation,
-  type InvitationList,
-  type ResendInvitation,
-  type SendInvitation,
-  type SessionData,
-  type UpdateOrganization,
-  type UpdateUser,
-  type WorkosError,
+  type ApiKey, type ApiKeyList, type AuthenticateRequestInput,
+  type AuthenticateWithCode, type AuthenticateWithEmailVerification,
+  type AuthenticateWithMagicAuth, type AuthenticateWithOrganizationSelection,
+  type AuthenticateWithPassword, type AuthenticateWithRefreshToken,
+  type AuthenticateWithTotp, type AuthenticationResponse,
+  type AuthorizationUrlInput, type CreateApiKeyForOrganization,
+  type CreateOrganization, type CreateUser, type ExchangeCodeForSession,
+  type ExchangeRefreshTokenForSession, type FeatureFlag, type FeatureFlagList,
+  type GetLogoutUrl, type GetLogoutUrlFromSealedSession,
+  type GetLogoutUrlFromSessionCookie, type Invitation, type InvitationList,
+  type JwtClaims, type ListInvitations, type ListUsers, type LoadSealedSession,
+  type ManagedOrganization, type ManagedOrganizationList, type ManagedUser,
+  type ManagedUserList, type OrganizationDomainInput, type RefreshSealedSession,
+  type ResendInvitation, type SealedSessionRefreshResult, type SendInvitation,
+  type SessionData, type UpdateOrganization, type UpdateUser,
+  type VerifyAccessTokenInput, type WorkosError, AuthenticateRequestInput,
+  AuthenticateWithCode, AuthenticateWithEmailVerification,
+  AuthenticateWithMagicAuth, AuthenticateWithOrganizationSelection,
+  AuthenticateWithPassword, AuthenticateWithRefreshToken, AuthenticateWithTotp,
+  AuthorizationUrlInput, ConfigError, CreateApiKeyForOrganization,
+  CreateOrganization, CreateUser, ExchangeCodeForSession,
+  ExchangeRefreshTokenForSession, GetLogoutUrl, GetLogoutUrlFromSealedSession,
+  GetLogoutUrlFromSessionCookie, ListInvitations, ListUsers, LoadSealedSession,
+  OrganizationDomainInput, RefreshSealedSession, ResendInvitation,
+  SendInvitation, UpdateOrganization, UpdateUser, VerifyAccessTokenInput,
 }
+import workos/user
 
 pub type UserManagement {
   UserManagement(
-    authenticate_with_code: fn(AuthenticateWithCode) -> Result(
-      AuthenticationResponse,
-      WorkosError,
-    ),
-    authenticate_with_email_verification: fn(AuthenticateWithEmailVerification) -> Result(
-      AuthenticationResponse,
-      WorkosError,
-    ),
-    authenticate_with_magic_auth: fn(AuthenticateWithMagicAuth) -> Result(
-      AuthenticationResponse,
-      WorkosError,
-    ),
+    authenticate_with_code: fn(AuthenticateWithCode) ->
+      Result(AuthenticationResponse, WorkosError),
+    authenticate_with_email_verification: fn(AuthenticateWithEmailVerification) ->
+      Result(AuthenticationResponse, WorkosError),
+    authenticate_with_magic_auth: fn(AuthenticateWithMagicAuth) ->
+      Result(AuthenticationResponse, WorkosError),
     authenticate_with_organization_selection: fn(
       AuthenticateWithOrganizationSelection,
-    ) -> Result(AuthenticationResponse, WorkosError),
-    authenticate_with_password: fn(AuthenticateWithPassword) -> Result(
-      AuthenticationResponse,
-      WorkosError,
-    ),
-    authenticate_with_refresh_token: fn(AuthenticateWithRefreshToken) -> Result(
-      AuthenticationResponse,
-      WorkosError,
-    ),
-    authenticate_with_totp: fn(AuthenticateWithTotp) -> Result(
-      AuthenticationResponse,
-      WorkosError,
-    ),
+    ) ->
+      Result(AuthenticationResponse, WorkosError),
+    authenticate_with_password: fn(AuthenticateWithPassword) ->
+      Result(AuthenticationResponse, WorkosError),
+    authenticate_with_refresh_token: fn(AuthenticateWithRefreshToken) ->
+      Result(AuthenticationResponse, WorkosError),
+    authenticate_with_totp: fn(AuthenticateWithTotp) ->
+      Result(AuthenticationResponse, WorkosError),
     send_invitation: fn(SendInvitation) -> Result(Invitation, WorkosError),
     get_invitation: fn(String) -> Result(Invitation, WorkosError),
     find_invitation_by_token: fn(String) -> Result(Invitation, WorkosError),
@@ -122,40 +66,28 @@ pub type UserManagement {
     resend_invitation: fn(ResendInvitation) -> Result(Invitation, WorkosError),
     revoke_invitation: fn(String) -> Result(Invitation, WorkosError),
     authorization_url: fn(AuthorizationUrlInput) -> String,
-    exchange_code_for_session: fn(ExchangeCodeForSession) -> Result(
-      SessionData,
-      WorkosError,
-    ),
-    exchange_refresh_token_for_session: fn(ExchangeRefreshTokenForSession) -> Result(
-      SessionData,
-      WorkosError,
-    ),
-    verify_access_token: fn(VerifyAccessTokenInput) -> Result(JwtClaims, WorkosError),
-    authenticate_request: fn(AuthenticateRequestInput) -> Result(
-      JwtClaims,
-      WorkosError,
-    ),
+    exchange_code_for_session: fn(ExchangeCodeForSession) ->
+      Result(SessionData, WorkosError),
+    exchange_refresh_token_for_session: fn(ExchangeRefreshTokenForSession) ->
+      Result(SessionData, WorkosError),
+    verify_access_token: fn(VerifyAccessTokenInput) ->
+      Result(JwtClaims, WorkosError),
+    authenticate_request: fn(AuthenticateRequestInput) ->
+      Result(JwtClaims, WorkosError),
     require_permission: fn(JwtClaims, String) -> Result(Nil, WorkosError),
     require_organization: fn(JwtClaims, String) -> Result(Nil, WorkosError),
     now_unix_seconds: fn() -> Int,
     get_logout_url: fn(GetLogoutUrl) -> String,
-    get_logout_url_from_session_cookie: fn(GetLogoutUrlFromSessionCookie) -> Result(
-      String,
-      WorkosError,
-    ),
-    load_sealed_session: fn(LoadSealedSession) -> Result(SessionData, WorkosError),
-    authenticate_sealed_session: fn(LoadSealedSession) -> Result(
-      JwtClaims,
-      WorkosError,
-    ),
-    refresh_sealed_session: fn(RefreshSealedSession) -> Result(
-      SealedSessionRefreshResult,
-      WorkosError,
-    ),
-    get_logout_url_from_sealed_session: fn(GetLogoutUrlFromSealedSession) -> Result(
-      String,
-      WorkosError,
-    ),
+    get_logout_url_from_session_cookie: fn(GetLogoutUrlFromSessionCookie) ->
+      Result(String, WorkosError),
+    load_sealed_session: fn(LoadSealedSession) ->
+      Result(SessionData, WorkosError),
+    authenticate_sealed_session: fn(LoadSealedSession) ->
+      Result(JwtClaims, WorkosError),
+    refresh_sealed_session: fn(RefreshSealedSession) ->
+      Result(SealedSessionRefreshResult, WorkosError),
+    get_logout_url_from_sealed_session: fn(GetLogoutUrlFromSealedSession) ->
+      Result(String, WorkosError),
     create_user: fn(CreateUser) -> Result(ManagedUser, WorkosError),
     delete_user: fn(String) -> Result(Nil, WorkosError),
     get_user_by_external_id: fn(String) -> Result(ManagedUser, WorkosError),
@@ -167,34 +99,25 @@ pub type UserManagement {
 
 pub type OrgManagement {
   OrgManagement(
-    create_organization: fn(CreateOrganization) -> Result(
-      ManagedOrganization,
-      WorkosError,
-    ),
+    create_organization: fn(CreateOrganization) ->
+      Result(ManagedOrganization, WorkosError),
     delete_organization: fn(String) -> Result(Nil, WorkosError),
-    get_organization_by_external_id: fn(String) -> Result(
-      ManagedOrganization,
-      WorkosError,
-    ),
+    get_organization_by_external_id: fn(String) ->
+      Result(ManagedOrganization, WorkosError),
     get_organization: fn(String) -> Result(ManagedOrganization, WorkosError),
-    list_organizations: fn(option.Option(List(String))) -> Result(
-      ManagedOrganizationList,
-      WorkosError,
-    ),
-    update_organization: fn(UpdateOrganization) -> Result(
-      ManagedOrganization,
-      WorkosError,
-    ),
+    list_organizations: fn(option.Option(List(String))) ->
+      Result(ManagedOrganizationList, WorkosError),
+    update_organization: fn(UpdateOrganization) ->
+      Result(ManagedOrganization, WorkosError),
   )
 }
 
 pub type ApiManagement {
   ApiManagement(
-    create_api_key_for_organization: fn(CreateApiKeyForOrganization) -> Result(
-      ApiKey,
-      WorkosError,
-    ),
-    list_api_keys_for_organization: fn(String) -> Result(ApiKeyList, WorkosError),
+    create_api_key_for_organization: fn(CreateApiKeyForOrganization) ->
+      Result(ApiKey, WorkosError),
+    list_api_keys_for_organization: fn(String) ->
+      Result(ApiKeyList, WorkosError),
     delete_api_key: fn(String) -> Result(Nil, WorkosError),
     validate_api_key: fn(String) -> Result(option.Option(ApiKey), WorkosError),
   )
@@ -219,6 +142,7 @@ pub type Client {
 }
 
 const default_redirect_uri = "http://localhost"
+
 const default_cookie_secret = "wisp_workos_default_cookie_secret"
 
 /// Creates a WorkOS client from an API key.
@@ -241,66 +165,161 @@ const default_cookie_secret = "wisp_workos_default_cookie_secret"
 /// ```
 pub fn new(api_key: String) -> Result(Client, WorkosError) {
   use _ <- result.try(validate_api_key(api_key))
-  Ok(
-    Client(
-      user_management: user_management(api_key),
-      org_management: org_management(api_key),
-      api_management: api_management(api_key),
-      feature_management: feature_management(api_key),
-    ),
-  )
+  Ok(Client(
+    user_management: user_management(api_key),
+    org_management: org_management(api_key),
+    api_management: api_management(api_key),
+    feature_management: feature_management(api_key),
+  ))
 }
 
-pub fn organization_domain_input(domain: String, state: String) -> OrganizationDomainInput {
+pub fn organization_domain_input(
+  domain: String,
+  state: String,
+) -> OrganizationDomainInput {
   OrganizationDomainInput(domain: domain, state: state)
 }
 
-pub fn create_user_input(
-  email: String,
-  password: option.Option(String),
-  password_hash: option.Option(String),
-  password_hash_type: option.Option(String),
-  first_name: option.Option(String),
-  last_name: option.Option(String),
-  email_verified: option.Option(Bool),
-  external_id: option.Option(String),
-) -> CreateUser {
+pub fn create_user(email: String) -> CreateUser {
   CreateUser(
     email: email,
-    password: password,
-    password_hash: password_hash,
-    password_hash_type: password_hash_type,
-    first_name: first_name,
-    last_name: last_name,
-    email_verified: email_verified,
-    external_id: external_id,
+    password: option.None,
+    password_hash: option.None,
+    password_hash_type: option.None,
+    first_name: option.None,
+    last_name: option.None,
+    email_verified: option.None,
+    external_id: option.None,
   )
 }
 
-pub fn update_user_input(
-  user_id: String,
-  email: option.Option(String),
-  first_name: option.Option(String),
-  last_name: option.Option(String),
-  email_verified: option.Option(Bool),
-  password: option.Option(String),
-  password_hash: option.Option(String),
-  password_hash_type: option.Option(String),
-  external_id: option.Option(String),
-  locale: option.Option(String),
-) -> UpdateUser {
+pub fn with_create_user_password(
+  input: CreateUser,
+  password: String,
+) -> CreateUser {
+  CreateUser(..input, password: option.Some(password))
+}
+
+pub fn with_create_user_password_hash(
+  input: CreateUser,
+  password_hash: String,
+) -> CreateUser {
+  CreateUser(..input, password_hash: option.Some(password_hash))
+}
+
+pub fn with_create_user_password_hash_type(
+  input: CreateUser,
+  password_hash_type: String,
+) -> CreateUser {
+  CreateUser(..input, password_hash_type: option.Some(password_hash_type))
+}
+
+pub fn with_create_user_first_name(
+  input: CreateUser,
+  first_name: String,
+) -> CreateUser {
+  CreateUser(..input, first_name: option.Some(first_name))
+}
+
+pub fn with_create_user_last_name(
+  input: CreateUser,
+  last_name: String,
+) -> CreateUser {
+  CreateUser(..input, last_name: option.Some(last_name))
+}
+
+pub fn with_create_user_email_verified(
+  input: CreateUser,
+  email_verified: Bool,
+) -> CreateUser {
+  CreateUser(..input, email_verified: option.Some(email_verified))
+}
+
+pub fn with_create_user_external_id(
+  input: CreateUser,
+  external_id: String,
+) -> CreateUser {
+  CreateUser(..input, external_id: option.Some(external_id))
+}
+
+pub fn build_create_user(input: CreateUser) -> CreateUser {
+  input
+}
+
+pub fn update_user(user_id: String) -> UpdateUser {
   UpdateUser(
     user_id: user_id,
-    email: email,
-    first_name: first_name,
-    last_name: last_name,
-    email_verified: email_verified,
-    password: password,
-    password_hash: password_hash,
-    password_hash_type: password_hash_type,
-    external_id: external_id,
-    locale: locale,
+    email: option.None,
+    first_name: option.None,
+    last_name: option.None,
+    email_verified: option.None,
+    password: option.None,
+    password_hash: option.None,
+    password_hash_type: option.None,
+    external_id: option.None,
+    locale: option.None,
   )
+}
+
+pub fn with_update_user_email(input: UpdateUser, email: String) -> UpdateUser {
+  UpdateUser(..input, email: option.Some(email))
+}
+
+pub fn with_update_user_first_name(
+  input: UpdateUser,
+  first_name: String,
+) -> UpdateUser {
+  UpdateUser(..input, first_name: option.Some(first_name))
+}
+
+pub fn with_update_user_last_name(
+  input: UpdateUser,
+  last_name: String,
+) -> UpdateUser {
+  UpdateUser(..input, last_name: option.Some(last_name))
+}
+
+pub fn with_update_user_email_verified(
+  input: UpdateUser,
+  email_verified: Bool,
+) -> UpdateUser {
+  UpdateUser(..input, email_verified: option.Some(email_verified))
+}
+
+pub fn with_update_user_password(
+  input: UpdateUser,
+  password: String,
+) -> UpdateUser {
+  UpdateUser(..input, password: option.Some(password))
+}
+
+pub fn with_update_user_password_hash(
+  input: UpdateUser,
+  password_hash: String,
+) -> UpdateUser {
+  UpdateUser(..input, password_hash: option.Some(password_hash))
+}
+
+pub fn with_update_user_password_hash_type(
+  input: UpdateUser,
+  password_hash_type: String,
+) -> UpdateUser {
+  UpdateUser(..input, password_hash_type: option.Some(password_hash_type))
+}
+
+pub fn with_update_user_external_id(
+  input: UpdateUser,
+  external_id: String,
+) -> UpdateUser {
+  UpdateUser(..input, external_id: option.Some(external_id))
+}
+
+pub fn with_update_user_locale(input: UpdateUser, locale: String) -> UpdateUser {
+  UpdateUser(..input, locale: option.Some(locale))
+}
+
+pub fn build_update_user(input: UpdateUser) -> UpdateUser {
+  input
 }
 
 pub fn list_users_input(
@@ -310,36 +329,97 @@ pub fn list_users_input(
   ListUsers(email: email, organization_id: organization_id)
 }
 
-pub fn create_organization_input(
-  name: String,
-  domain_data: option.Option(List(OrganizationDomainInput)),
-  external_id: option.Option(String),
-  metadata: option.Option(json.Json),
-) -> CreateOrganization {
+pub fn create_organization(name: String) -> CreateOrganization {
   CreateOrganization(
     name: name,
-    domain_data: domain_data,
-    external_id: external_id,
-    metadata: metadata,
+    domain_data: option.None,
+    external_id: option.None,
+    metadata: option.None,
   )
 }
 
-pub fn update_organization_input(
+pub fn with_create_organization_domain_data(
+  input: CreateOrganization,
+  domain_data: List(OrganizationDomainInput),
+) -> CreateOrganization {
+  CreateOrganization(..input, domain_data: option.Some(domain_data))
+}
+
+pub fn with_create_organization_external_id(
+  input: CreateOrganization,
+  external_id: String,
+) -> CreateOrganization {
+  CreateOrganization(..input, external_id: option.Some(external_id))
+}
+
+pub fn with_create_organization_metadata(
+  input: CreateOrganization,
+  metadata: json.Json,
+) -> CreateOrganization {
+  CreateOrganization(..input, metadata: option.Some(metadata))
+}
+
+pub fn build_create_organization(
+  input: CreateOrganization,
+) -> CreateOrganization {
+  input
+}
+
+pub fn update_organization_builder(
   organization_id: String,
-  name: option.Option(String),
-  domain_data: option.Option(List(OrganizationDomainInput)),
-  stripe_customer_id: option.Option(String),
-  external_id: option.Option(String),
-  metadata: option.Option(json.Json),
 ) -> UpdateOrganization {
   UpdateOrganization(
     organization_id: organization_id,
-    name: name,
-    domain_data: domain_data,
-    stripe_customer_id: stripe_customer_id,
-    external_id: external_id,
-    metadata: metadata,
+    name: option.None,
+    domain_data: option.None,
+    stripe_customer_id: option.None,
+    external_id: option.None,
+    metadata: option.None,
   )
+}
+
+pub fn with_update_organization_name(
+  input: UpdateOrganization,
+  name: String,
+) -> UpdateOrganization {
+  UpdateOrganization(..input, name: option.Some(name))
+}
+
+pub fn with_update_organization_domain_data(
+  input: UpdateOrganization,
+  domain_data: List(OrganizationDomainInput),
+) -> UpdateOrganization {
+  UpdateOrganization(..input, domain_data: option.Some(domain_data))
+}
+
+pub fn with_update_organization_stripe_customer_id(
+  input: UpdateOrganization,
+  stripe_customer_id: String,
+) -> UpdateOrganization {
+  UpdateOrganization(
+    ..input,
+    stripe_customer_id: option.Some(stripe_customer_id),
+  )
+}
+
+pub fn with_update_organization_external_id(
+  input: UpdateOrganization,
+  external_id: String,
+) -> UpdateOrganization {
+  UpdateOrganization(..input, external_id: option.Some(external_id))
+}
+
+pub fn with_update_organization_metadata(
+  input: UpdateOrganization,
+  metadata: json.Json,
+) -> UpdateOrganization {
+  UpdateOrganization(..input, metadata: option.Some(metadata))
+}
+
+pub fn build_update_organization(
+  input: UpdateOrganization,
+) -> UpdateOrganization {
+  input
 }
 
 pub fn create_api_key_for_organization_input(
@@ -506,7 +586,10 @@ pub fn resend_invitation_input(
   ResendInvitation(invitation_id: invitation_id, locale: locale)
 }
 
-pub fn authorization_url_input(client_id: String, state: String) -> AuthorizationUrlInput {
+pub fn authorization_url_input(
+  client_id: String,
+  state: String,
+) -> AuthorizationUrlInput {
   AuthorizationUrlInput(client_id: client_id, state: state)
 }
 
@@ -631,12 +714,11 @@ fn user_management(api_key: String) -> UserManagement {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
       authentication.authenticate_with_code(cfg, input)
     },
-    authenticate_with_email_verification: fn(input: AuthenticateWithEmailVerification) {
+    authenticate_with_email_verification: fn(
+      input: AuthenticateWithEmailVerification,
+    ) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
-      authentication.authenticate_with_email_verification(
-        cfg,
-        input,
-      )
+      authentication.authenticate_with_email_verification(cfg, input)
     },
     authenticate_with_magic_auth: fn(input: AuthenticateWithMagicAuth) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
@@ -646,10 +728,7 @@ fn user_management(api_key: String) -> UserManagement {
       input: AuthenticateWithOrganizationSelection,
     ) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
-      authentication.authenticate_with_organization_selection(
-        cfg,
-        input,
-      )
+      authentication.authenticate_with_organization_selection(cfg, input)
     },
     authenticate_with_password: fn(input: AuthenticateWithPassword) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
@@ -657,10 +736,7 @@ fn user_management(api_key: String) -> UserManagement {
     },
     authenticate_with_refresh_token: fn(input: AuthenticateWithRefreshToken) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
-      authentication.authenticate_with_refresh_token(
-        cfg,
-        input,
-      )
+      authentication.authenticate_with_refresh_token(cfg, input)
     },
     authenticate_with_totp: fn(input: AuthenticateWithTotp) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
@@ -717,7 +793,9 @@ fn user_management(api_key: String) -> UserManagement {
         input.now_unix_seconds,
       )
     },
-    exchange_refresh_token_for_session: fn(input: ExchangeRefreshTokenForSession) {
+    exchange_refresh_token_for_session: fn(
+      input: ExchangeRefreshTokenForSession,
+    ) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
       session.exchange_refresh_token_for_session(
         cfg,
@@ -727,19 +805,11 @@ fn user_management(api_key: String) -> UserManagement {
     },
     verify_access_token: fn(input: VerifyAccessTokenInput) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
-      jwt.verify_access_token(
-        cfg,
-        input.token,
-        input.now_unix_seconds,
-      )
+      jwt.verify_access_token(cfg, input.token, input.now_unix_seconds)
     },
     authenticate_request: fn(input: AuthenticateRequestInput) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
-      session.authenticate_request(
-        cfg,
-        input.headers,
-        input.now_unix_seconds,
-      )
+      session.authenticate_request(cfg, input.headers, input.now_unix_seconds)
     },
     require_permission: session.require_permission,
     require_organization: session.require_organization,
@@ -749,10 +819,7 @@ fn user_management(api_key: String) -> UserManagement {
     },
     get_logout_url_from_session_cookie: fn(input: GetLogoutUrlFromSessionCookie) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
-      session.get_logout_url_from_session_cookie(
-        cfg,
-        input,
-      )
+      session.get_logout_url_from_session_cookie(cfg, input)
     },
     load_sealed_session: fn(input: LoadSealedSession) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
@@ -768,10 +835,7 @@ fn user_management(api_key: String) -> UserManagement {
     },
     get_logout_url_from_sealed_session: fn(input: GetLogoutUrlFromSealedSession) {
       use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
-      session.get_logout_url_from_sealed_session(
-        cfg,
-        input,
-      )
+      session.get_logout_url_from_sealed_session(cfg, input)
     },
     create_user: fn(input: CreateUser) {
       use cfg <- result.try(config_for(api_key, option.None))
