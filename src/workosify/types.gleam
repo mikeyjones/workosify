@@ -140,6 +140,7 @@ pub type SealedSessionRefreshResult {
 pub type AuthorizationUrlInput {
   AuthorizationUrlInput(
     client_id: String,
+    redirect_url: String,
     state: String,
   )
 }

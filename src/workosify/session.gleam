@@ -18,7 +18,11 @@ import workosify/types.{
   SessionError,
 }
 
-pub fn authorization_url(config: Config, state: String) -> String {
+pub fn authorization_url(
+  config: Config,
+  redirect_url: String,
+  state: String,
+) -> String {
   let scope_query = case config.scope {
     option.Some(scope) -> [#("scope", scope)]
     option.None -> []
@@ -27,7 +31,7 @@ pub fn authorization_url(config: Config, state: String) -> String {
   let query =
     [
       #("client_id", config.client_id),
-      #("redirect_uri", config.redirect_uri),
+      #("redirect_uri", redirect_url),
       #("response_type", "code"),
       #("provider", "authkit"),
       #("state", state),

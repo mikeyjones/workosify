@@ -148,6 +148,7 @@ pub fn user_management_exposes_session_helpers_test() {
   let _ =
     client.user_management.authorization_url(types.AuthorizationUrlInput(
       client_id: "client_123",
+      redirect_url: "http://localhost:8000/callback",
       state: "state_abc",
     ))
 

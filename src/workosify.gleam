@@ -781,9 +781,14 @@ pub fn resend_invitation_input(
 
 pub fn authorization_url_input(
   client_id: String,
+  redirect_url: String,
   state: String,
 ) -> AuthorizationUrlInput {
-  AuthorizationUrlInput(client_id: client_id, state: state)
+  AuthorizationUrlInput(
+    client_id: client_id,
+    redirect_url: redirect_url,
+    state: state,
+  )
 }
 
 pub fn exchange_code_for_session_input(
@@ -974,6 +979,7 @@ fn user_management(api_key: String) -> UserManagement {
     authorization_url: fn(input: AuthorizationUrlInput) {
       session.authorization_url(
         config_for_unchecked(api_key, option.Some(input.client_id)),
+        input.redirect_url,
         input.state,
       )
     },
