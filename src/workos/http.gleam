@@ -58,6 +58,43 @@ pub fn exchange_code(
   |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS token payload") })
 }
 
+pub fn exchange_refresh_token(
+  config: Config,
+  refresh_token: String,
+) -> Result(TokenResponse, WorkosError) {
+  use req <- result.try(
+    request
+    .to(config.api_base_url <> config.authenticate_path)
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS authenticate endpoint URL")
+    }),
+  )
+
+  let body = refresh_token_payload(config, refresh_token)
+  let req =
+    req
+    |> request.set_method(http.Post)
+    |> request.set_header("authorization", "Bearer " <> config.api_key)
+    |> request.set_header("accept", "application/json")
+    |> request.set_header("content-type", "application/json")
+    |> request.set_body(body)
+
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
+
+  use _ <- result.try(ensure_success_response(response.status, response.body))
+
+  use dynamic <- result.try(
+    json.parse(response.body, decode.dynamic)
+    |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }),
+  )
+
+  decode.run(dynamic, token_response_decoder())
+  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS token payload") })
+}
+
 fn authenticate_payload(config: Config, exchange: AuthCodeExchange) -> String {
   let base = [
     #("grant_type", json.string("authorization_code")),
@@ -71,6 +108,17 @@ fn authenticate_payload(config: Config, exchange: AuthCodeExchange) -> String {
     option.None -> base
   }
   with_verifier
+  |> json.object
+  |> json.to_string
+}
+
+fn refresh_token_payload(config: Config, refresh_token: String) -> String {
+  [
+    #("grant_type", json.string("refresh_token")),
+    #("client_id", json.string(config.client_id)),
+    #("client_secret", json.string(config.api_key)),
+    #("refresh_token", json.string(refresh_token)),
+  ]
   |> json.object
   |> json.to_string
 }

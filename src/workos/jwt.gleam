@@ -268,6 +268,16 @@ fn jwt_claims_decoder() -> decode.Decoder(DecodedJwtClaims) {
     option.None,
     decode.optional(decode.int),
   )
+  use jti <- decode.optional_field(
+    "jti",
+    option.None,
+    decode.optional(decode.string),
+  )
+  use act_sub <- decode.optional_field(
+    "act",
+    option.None,
+    decode.optional(actor_sub_decoder()),
+  )
   use org_id <- decode.optional_field(
     "org_id",
     option.None,
@@ -283,6 +293,16 @@ fn jwt_claims_decoder() -> decode.Decoder(DecodedJwtClaims) {
     [],
     decode.list(decode.string),
   )
+  use roles <- decode.optional_field(
+    "roles",
+    [],
+    decode.list(decode.string),
+  )
+  use entitlements <- decode.optional_field(
+    "entitlements",
+    [],
+    decode.list(decode.string),
+  )
 
   decode.success(
     DecodedJwtClaims(
@@ -293,10 +313,19 @@ fn jwt_claims_decoder() -> decode.Decoder(DecodedJwtClaims) {
         iss: iss,
         exp: exp,
         iat: iat,
+        jti: jti,
+        act_sub: act_sub,
         org_id: org_id,
         role: role,
+        roles: roles,
         permissions: permissions,
+        entitlements: entitlements,
       ),
     ),
   )
+}
+
+fn actor_sub_decoder() -> decode.Decoder(String) {
+  use sub <- decode.field("sub", decode.string)
+  decode.success(sub)
 }

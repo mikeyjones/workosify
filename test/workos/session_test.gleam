@@ -135,7 +135,11 @@ pub fn jwt_authentication_accepts_valid_token_test() {
     )
 
   assert claims.sub == "user_123"
+  assert claims.jti == option.None
+  assert claims.act_sub == option.Some("admin@foocorp.com")
+  assert list.contains(claims.roles, "member")
   assert list.contains(claims.permissions, "read:protected_resource")
+  assert list.contains(claims.entitlements, "audit-logs")
 }
 
 pub fn jwt_authentication_rejects_invalid_issuer_test() {
@@ -200,9 +204,13 @@ pub fn require_permission_rejects_missing_permission_test() {
       iss: "https://api.workos.com/",
       exp: session.now_unix_seconds() + 300,
       iat: option.None,
+      jti: option.None,
+      act_sub: option.None,
       org_id: option.Some("org_123"),
       role: option.Some("member"),
+      roles: ["member"],
       permissions: ["read:reports"],
+      entitlements: [],
     )
 
   let result = session.require_permission(claims, "read:protected_resource")
@@ -221,9 +229,13 @@ pub fn require_permission_accepts_present_permission_test() {
       iss: "https://api.workos.com/",
       exp: session.now_unix_seconds() + 300,
       iat: option.None,
+      jti: option.None,
+      act_sub: option.None,
       org_id: option.Some("org_123"),
       role: option.Some("member"),
+      roles: ["member"],
       permissions: ["read:reports", "read:protected_resource"],
+      entitlements: [],
     )
 
   let assert Ok(Nil) =
@@ -238,9 +250,13 @@ pub fn require_organization_accepts_matching_org_test() {
       iss: "https://api.workos.com/",
       exp: session.now_unix_seconds() + 300,
       iat: option.None,
+      jti: option.None,
+      act_sub: option.None,
       org_id: option.Some("org_123"),
       role: option.Some("member"),
+      roles: ["member"],
       permissions: [],
+      entitlements: [],
     )
 
   let assert Ok(Nil) = session.require_organization(claims, "org_123")
@@ -254,9 +270,13 @@ pub fn require_organization_rejects_mismatch_test() {
       iss: "https://api.workos.com/",
       exp: session.now_unix_seconds() + 300,
       iat: option.None,
+      jti: option.None,
+      act_sub: option.None,
       org_id: option.Some("org_123"),
       role: option.Some("member"),
+      roles: ["member"],
       permissions: [],
+      entitlements: [],
     )
 
   let result = session.require_organization(claims, "org_999")
@@ -311,10 +331,24 @@ fn signed_token(
     gose_jwt.with_claim(claims, "org_id", json.string("org_123"))
   let assert Ok(claims) = gose_jwt.with_claim(claims, "role", json.string("member"))
   let assert Ok(claims) =
+    gose_jwt.with_claim(claims, "roles", json.array(["member"], json.string))
+  let assert Ok(claims) =
     gose_jwt.with_claim(
       claims,
       "permissions",
       json.array(permissions, json.string),
+    )
+  let assert Ok(claims) =
+    gose_jwt.with_claim(
+      claims,
+      "entitlements",
+      json.array(["audit-logs"], json.string),
+    )
+  let assert Ok(claims) =
+    gose_jwt.with_claim(
+      claims,
+      "act",
+      json.object([#("sub", json.string("admin@foocorp.com"))]),
     )
 
   let assert Ok(signed) =

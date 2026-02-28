@@ -75,9 +75,13 @@ pub type JwtClaims {
     iss: String,
     exp: Int,
     iat: Option(Int),
+    jti: Option(String),
+    act_sub: Option(String),
     org_id: Option(String),
     role: Option(String),
+    roles: List(String),
     permissions: List(String),
+    entitlements: List(String),
   )
 }
 

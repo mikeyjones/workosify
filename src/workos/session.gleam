@@ -71,6 +71,31 @@ pub fn exchange_code_for_session(
   )
 }
 
+pub fn exchange_refresh_token_for_session(
+  config: Config,
+  refresh_token: String,
+  now_unix_seconds: Int,
+) -> Result(SessionData, WorkosError) {
+  use token_response <- result.try(
+    workos_http.exchange_refresh_token(config, refresh_token),
+  )
+
+  let expires_at = case token_response.expires_in {
+    option.Some(seconds) -> now_unix_seconds + seconds
+    option.None -> now_unix_seconds + config.cookie_max_age_seconds
+  }
+
+  Ok(
+    SessionData(
+      access_token: token_response.access_token,
+      refresh_token: token_response.refresh_token,
+      expires_at: expires_at,
+      user: token_response.user,
+      organization: token_response.organization,
+    ),
+  )
+}
+
 pub fn session_from_cookies(
   config: Config,
   cookies: List(#(String, String)),
