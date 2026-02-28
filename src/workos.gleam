@@ -20,8 +20,10 @@ import workos/types.{
   type AuthenticateWithRefreshToken,
   type AuthenticateWithTotp,
   type AuthenticationResponse,
+  type AuthenticateRequestInput,
   type ApiKey,
   type ApiKeyList,
+  type AuthorizationUrlInput,
   type CreateApiKeyForOrganization,
   type CreateOrganization,
   type FeatureFlag,
@@ -34,6 +36,7 @@ import workos/types.{
   type LoadSealedSession,
   type ManagedOrganization,
   type ManagedOrganizationList,
+  type VerifyAccessTokenInput,
   type SealedSessionRefreshResult,
   type RefreshSealedSession,
   type CreateUser,
@@ -88,7 +91,7 @@ pub type UserManagement {
     accept_invitation: fn(String) -> Result(Invitation, WorkosError),
     resend_invitation: fn(ResendInvitation) -> Result(Invitation, WorkosError),
     revoke_invitation: fn(String) -> Result(Invitation, WorkosError),
-    authorization_url: fn(String) -> String,
+    authorization_url: fn(AuthorizationUrlInput) -> String,
     exchange_code_for_session: fn(ExchangeCodeForSession) -> Result(
       SessionData,
       WorkosError,
@@ -97,11 +100,11 @@ pub type UserManagement {
       SessionData,
       WorkosError,
     ),
-    verify_access_token: fn(String, Int) -> Result(JwtClaims, WorkosError),
-    authenticate_request: fn(
-      List(#(String, String)),
-      Int,
-    ) -> Result(JwtClaims, WorkosError),
+    verify_access_token: fn(VerifyAccessTokenInput) -> Result(JwtClaims, WorkosError),
+    authenticate_request: fn(AuthenticateRequestInput) -> Result(
+      JwtClaims,
+      WorkosError,
+    ),
     require_permission: fn(JwtClaims, String) -> Result(Nil, WorkosError),
     require_organization: fn(JwtClaims, String) -> Result(Nil, WorkosError),
     now_unix_seconds: fn() -> Int,
@@ -185,7 +188,7 @@ pub type Client {
   )
 }
 
-const placeholder_client_id = "client_placeholder"
+const placeholder_client_id = "client_required_per_call"
 const placeholder_redirect_uri = "http://localhost"
 const placeholder_cookie_secret = "wisp_workos_placeholder_cookie_secret"
 
@@ -219,49 +222,39 @@ pub fn new(api_key: String) -> Result(Client, WorkosError) {
   )
 }
 
-/// Creates a WorkOS client from an API key and client ID.
-///
-/// Use this constructor when calling AuthKit authentication endpoints that
-/// require `client_id`.
-pub fn new_with_client_id(
-  api_key: String,
-  client_id: String,
-) -> Result(Client, WorkosError) {
-  use cfg <- result.try(build_config(api_key, client_id))
-  Ok(
-    Client(
-      user_management: user_management(cfg),
-      org_management: org_management(cfg),
-      api_management: api_management(cfg),
-      feature_management: feature_management(cfg),
-    ),
-  )
-}
-
 fn user_management(cfg: config.Config) -> UserManagement {
   UserManagement(
     authenticate_with_code: fn(input: AuthenticateWithCode) {
-      authentication.authenticate_with_code(cfg, input)
+      authentication.authenticate_with_code(with_client_id(cfg, input.client_id), input)
     },
     authenticate_with_email_verification: fn(input: AuthenticateWithEmailVerification) {
-      authentication.authenticate_with_email_verification(cfg, input)
+      authentication.authenticate_with_email_verification(
+        with_client_id(cfg, input.client_id),
+        input,
+      )
     },
     authenticate_with_magic_auth: fn(input: AuthenticateWithMagicAuth) {
-      authentication.authenticate_with_magic_auth(cfg, input)
+      authentication.authenticate_with_magic_auth(with_client_id(cfg, input.client_id), input)
     },
     authenticate_with_organization_selection: fn(
       input: AuthenticateWithOrganizationSelection,
     ) {
-      authentication.authenticate_with_organization_selection(cfg, input)
+      authentication.authenticate_with_organization_selection(
+        with_client_id(cfg, input.client_id),
+        input,
+      )
     },
     authenticate_with_password: fn(input: AuthenticateWithPassword) {
-      authentication.authenticate_with_password(cfg, input)
+      authentication.authenticate_with_password(with_client_id(cfg, input.client_id), input)
     },
     authenticate_with_refresh_token: fn(input: AuthenticateWithRefreshToken) {
-      authentication.authenticate_with_refresh_token(cfg, input)
+      authentication.authenticate_with_refresh_token(
+        with_client_id(cfg, input.client_id),
+        input,
+      )
     },
     authenticate_with_totp: fn(input: AuthenticateWithTotp) {
-      authentication.authenticate_with_totp(cfg, input)
+      authentication.authenticate_with_totp(with_client_id(cfg, input.client_id), input)
     },
     send_invitation: fn(input: SendInvitation) {
       invitation.send(
@@ -292,10 +285,12 @@ fn user_management(cfg: config.Config) -> UserManagement {
     revoke_invitation: fn(invitation_id: String) {
       invitation.revoke(cfg, invitation_id)
     },
-    authorization_url: fn(state: String) { session.authorization_url(cfg, state) },
+    authorization_url: fn(input: AuthorizationUrlInput) {
+      session.authorization_url(with_client_id(cfg, input.client_id), input.state)
+    },
     exchange_code_for_session: fn(input: ExchangeCodeForSession) {
       session.exchange_code_for_session(
-        cfg,
+        with_client_id(cfg, input.client_id),
         input.code,
         input.code_verifier,
         input.now_unix_seconds,
@@ -303,16 +298,24 @@ fn user_management(cfg: config.Config) -> UserManagement {
     },
     exchange_refresh_token_for_session: fn(input: ExchangeRefreshTokenForSession) {
       session.exchange_refresh_token_for_session(
-        cfg,
+        with_client_id(cfg, input.client_id),
         input.refresh_token,
         input.now_unix_seconds,
       )
     },
-    verify_access_token: fn(token: String, now_unix_seconds: Int) {
-      jwt.verify_access_token(cfg, token, now_unix_seconds)
+    verify_access_token: fn(input: VerifyAccessTokenInput) {
+      jwt.verify_access_token(
+        with_client_id(cfg, input.client_id),
+        input.token,
+        input.now_unix_seconds,
+      )
     },
-    authenticate_request: fn(headers: List(#(String, String)), now_unix_seconds: Int) {
-      session.authenticate_request(cfg, headers, now_unix_seconds)
+    authenticate_request: fn(input: AuthenticateRequestInput) {
+      session.authenticate_request(
+        with_client_id(cfg, input.client_id),
+        input.headers,
+        input.now_unix_seconds,
+      )
     },
     require_permission: session.require_permission,
     require_organization: session.require_organization,
@@ -321,19 +324,25 @@ fn user_management(cfg: config.Config) -> UserManagement {
       session.get_logout_url(cfg, input)
     },
     get_logout_url_from_session_cookie: fn(input: GetLogoutUrlFromSessionCookie) {
-      session.get_logout_url_from_session_cookie(cfg, input)
+      session.get_logout_url_from_session_cookie(
+        with_client_id(cfg, input.client_id),
+        input,
+      )
     },
     load_sealed_session: fn(input: LoadSealedSession) {
-      session.load_sealed_session(cfg, input)
+      session.load_sealed_session(with_client_id(cfg, input.client_id), input)
     },
     authenticate_sealed_session: fn(input: LoadSealedSession) {
-      session.authenticate_sealed_session(cfg, input)
+      session.authenticate_sealed_session(with_client_id(cfg, input.client_id), input)
     },
     refresh_sealed_session: fn(input: RefreshSealedSession) {
-      session.refresh_sealed_session(cfg, input)
+      session.refresh_sealed_session(with_client_id(cfg, input.client_id), input)
     },
     get_logout_url_from_sealed_session: fn(input: GetLogoutUrlFromSealedSession) {
-      session.get_logout_url_from_sealed_session(cfg, input)
+      session.get_logout_url_from_sealed_session(
+        with_client_id(cfg, input.client_id),
+        input,
+      )
     },
     create_user: fn(input: CreateUser) {
       user.create(cfg, input)
@@ -406,4 +415,8 @@ fn build_config(api_key: String, client_id: String) -> Result(config.Config, Wor
   )
   |> result.map(config.with_cookie_secure(_, False))
   |> result.map_error(fn(err) { ConfigError(string.inspect(err)) })
+}
+
+fn with_client_id(cfg: config.Config, client_id: String) -> config.Config {
+  config.Config(..cfg, client_id: client_id, jwt_audience: client_id)
 }

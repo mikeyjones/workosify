@@ -201,6 +201,7 @@ pub fn get_logout_url_from_sealed_session(
 ) -> Result(String, WorkosError) {
   let load_input =
     LoadSealedSession(
+      client_id: input.client_id,
       session_data: input.session_data,
       cookie_password: input.cookie_password,
       now_unix_seconds: input.now_unix_seconds,

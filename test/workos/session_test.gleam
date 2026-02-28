@@ -105,6 +105,7 @@ pub fn load_sealed_session_returns_session_data_test() {
     session.load_sealed_session(
       config,
       types.LoadSealedSession(
+        client_id: "client_123",
         session_data: sealed,
         cookie_password: "super-secret",
         now_unix_seconds: 1_800_000_000,
@@ -140,6 +141,7 @@ pub fn refresh_sealed_session_requires_refresh_token_test() {
     session.refresh_sealed_session(
       config,
       types.RefreshSealedSession(
+        client_id: "client_123",
         session_data: sealed,
         cookie_password: "super-secret",
         now_unix_seconds: 1_800_000_000,

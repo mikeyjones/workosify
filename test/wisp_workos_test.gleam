@@ -17,11 +17,6 @@ pub fn new_client_creates_manager_groups_test() {
 
 }
 
-pub fn new_with_client_id_initializes_client_test() {
-  let assert Ok(client) = workos.new_with_client_id("sk_test_123", "client_123")
-  let _ = client.user_management
-}
-
 pub fn update_user_accepts_typed_payload_test() {
   let assert Ok(client) = workos.new("sk_test_123")
   let input =
@@ -57,6 +52,7 @@ pub fn user_management_exposes_authentication_helpers_test() {
 
   let code_input =
     types.AuthenticateWithCode(
+      client_id: "client_123",
       code: "code_123",
       code_verifier: option.Some("verifier_123"),
       invitation_token: option.None,
@@ -67,6 +63,7 @@ pub fn user_management_exposes_authentication_helpers_test() {
 
   let refresh_input =
     types.AuthenticateWithRefreshToken(
+      client_id: "client_123",
       refresh_token: "refresh_123",
       organization_id: option.None,
       ip_address: option.None,
@@ -149,10 +146,14 @@ pub fn create_api_key_for_organization_accepts_typed_payload_test() {
 pub fn user_management_exposes_session_helpers_test() {
   let assert Ok(client) = workos.new("sk_test_123")
   let _ = client.user_management.now_unix_seconds()
-  let _ = client.user_management.authorization_url("state_abc")
+  let _ =
+    client.user_management.authorization_url(
+      types.AuthorizationUrlInput(client_id: "client_123", state: "state_abc"),
+    )
 
   let exchange_code =
     types.ExchangeCodeForSession(
+      client_id: "client_123",
       code: "code_123",
       code_verifier: option.None,
       now_unix_seconds: 1_800_000_000,
@@ -161,6 +162,7 @@ pub fn user_management_exposes_session_helpers_test() {
 
   let exchange_refresh =
     types.ExchangeRefreshTokenForSession(
+      client_id: "client_123",
       refresh_token: "refresh_123",
       now_unix_seconds: 1_800_000_000,
     )
@@ -177,6 +179,7 @@ pub fn user_management_exposes_session_helpers_test() {
 
   let logout_from_cookie_input =
     types.GetLogoutUrlFromSessionCookie(
+      client_id: "client_123",
       session_cookie: "signed_cookie_123",
       now_unix_seconds: 1_800_000_000,
       return_to: option.None,
@@ -188,6 +191,7 @@ pub fn user_management_exposes_session_helpers_test() {
 
   let sealed_session_input =
     types.LoadSealedSession(
+      client_id: "client_123",
       session_data: "sealed_session_data",
       cookie_password: "super-secret",
       now_unix_seconds: 1_800_000_000,
@@ -200,6 +204,7 @@ pub fn user_management_exposes_session_helpers_test() {
 
   let refresh_sealed_session_input =
     types.RefreshSealedSession(
+      client_id: "client_123",
       session_data: "sealed_session_data",
       cookie_password: "super-secret",
       now_unix_seconds: 1_800_000_000,
@@ -209,6 +214,7 @@ pub fn user_management_exposes_session_helpers_test() {
 
   let logout_from_sealed_input =
     types.GetLogoutUrlFromSealedSession(
+      client_id: "client_123",
       session_data: "sealed_session_data",
       cookie_password: "super-secret",
       now_unix_seconds: 1_800_000_000,

@@ -71,6 +71,7 @@ pub type SessionData {
 
 pub type ExchangeCodeForSession {
   ExchangeCodeForSession(
+    client_id: String,
     code: String,
     code_verifier: Option(String),
     now_unix_seconds: Int,
@@ -79,6 +80,7 @@ pub type ExchangeCodeForSession {
 
 pub type ExchangeRefreshTokenForSession {
   ExchangeRefreshTokenForSession(
+    client_id: String,
     refresh_token: String,
     now_unix_seconds: Int,
   )
@@ -93,6 +95,7 @@ pub type GetLogoutUrl {
 
 pub type GetLogoutUrlFromSessionCookie {
   GetLogoutUrlFromSessionCookie(
+    client_id: String,
     session_cookie: String,
     now_unix_seconds: Int,
     return_to: Option(String),
@@ -101,6 +104,7 @@ pub type GetLogoutUrlFromSessionCookie {
 
 pub type LoadSealedSession {
   LoadSealedSession(
+    client_id: String,
     session_data: String,
     cookie_password: String,
     now_unix_seconds: Int,
@@ -109,6 +113,7 @@ pub type LoadSealedSession {
 
 pub type RefreshSealedSession {
   RefreshSealedSession(
+    client_id: String,
     session_data: String,
     cookie_password: String,
     now_unix_seconds: Int,
@@ -117,6 +122,7 @@ pub type RefreshSealedSession {
 
 pub type GetLogoutUrlFromSealedSession {
   GetLogoutUrlFromSealedSession(
+    client_id: String,
     session_data: String,
     cookie_password: String,
     now_unix_seconds: Int,
@@ -128,6 +134,29 @@ pub type SealedSessionRefreshResult {
   SealedSessionRefreshResult(
     session: SessionData,
     sealed_session: String,
+  )
+}
+
+pub type AuthorizationUrlInput {
+  AuthorizationUrlInput(
+    client_id: String,
+    state: String,
+  )
+}
+
+pub type VerifyAccessTokenInput {
+  VerifyAccessTokenInput(
+    client_id: String,
+    token: String,
+    now_unix_seconds: Int,
+  )
+}
+
+pub type AuthenticateRequestInput {
+  AuthenticateRequestInput(
+    client_id: String,
+    headers: List(#(String, String)),
+    now_unix_seconds: Int,
   )
 }
 
@@ -337,6 +366,7 @@ pub type ListUsers {
 
 pub type AuthenticateWithCode {
   AuthenticateWithCode(
+    client_id: String,
     code: String,
     code_verifier: Option(String),
     invitation_token: Option(String),
@@ -347,6 +377,7 @@ pub type AuthenticateWithCode {
 
 pub type AuthenticateWithEmailVerification {
   AuthenticateWithEmailVerification(
+    client_id: String,
     code: String,
     pending_authentication_token: String,
     ip_address: Option(String),
@@ -356,6 +387,7 @@ pub type AuthenticateWithEmailVerification {
 
 pub type AuthenticateWithMagicAuth {
   AuthenticateWithMagicAuth(
+    client_id: String,
     code: String,
     email: String,
     invitation_token: Option(String),
@@ -366,6 +398,7 @@ pub type AuthenticateWithMagicAuth {
 
 pub type AuthenticateWithOrganizationSelection {
   AuthenticateWithOrganizationSelection(
+    client_id: String,
     pending_authentication_token: String,
     organization_id: String,
     ip_address: Option(String),
@@ -375,6 +408,7 @@ pub type AuthenticateWithOrganizationSelection {
 
 pub type AuthenticateWithPassword {
   AuthenticateWithPassword(
+    client_id: String,
     email: String,
     password: String,
     invitation_token: Option(String),
@@ -385,6 +419,7 @@ pub type AuthenticateWithPassword {
 
 pub type AuthenticateWithRefreshToken {
   AuthenticateWithRefreshToken(
+    client_id: String,
     refresh_token: String,
     organization_id: Option(String),
     ip_address: Option(String),
@@ -394,6 +429,7 @@ pub type AuthenticateWithRefreshToken {
 
 pub type AuthenticateWithTotp {
   AuthenticateWithTotp(
+    client_id: String,
     code: String,
     authentication_challenge_id: String,
     pending_authentication_token: String,

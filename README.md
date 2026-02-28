@@ -14,8 +14,6 @@ import workos/types
 
 pub fn main() -> Nil {
   let assert Ok(client) = workos.new("sk_test_123")
-  let assert Ok(auth_client) =
-    workos.new_with_client_id("sk_test_123", "client_123")
 
   // Example: user management API
   let create_user_input =
@@ -43,6 +41,7 @@ pub fn main() -> Nil {
   // Example: AuthKit authentication API
   let auth_input =
     types.AuthenticateWithPassword(
+      client_id: "client_123",
       email: "marcelina@example.com",
       password: "s3cret",
       invitation_token: option.None,
@@ -50,11 +49,11 @@ pub fn main() -> Nil {
       user_agent: option.None,
     )
   let _auth_result =
-    auth_client.user_management.authenticate_with_password(auth_input)
+    client.user_management.authenticate_with_password(auth_input)
 
   // Example: logout URL API
   let logout_url =
-    auth_client.user_management.get_logout_url(
+    client.user_management.get_logout_url(
       types.GetLogoutUrl(
         session_id: "session_01HQAG1HENBZMAZD82YRXDFC0B",
         return_to: option.Some("https://your-app.com/signed-out"),
@@ -65,12 +64,13 @@ pub fn main() -> Nil {
   // Example: session helpers API
   let load_input =
     types.LoadSealedSession(
+      client_id: "client_123",
       session_data: "sealed_session_cookie_data",
       cookie_password: "super-secret",
-      now_unix_seconds: auth_client.user_management.now_unix_seconds(),
+      now_unix_seconds: client.user_management.now_unix_seconds(),
     )
   let _loaded_session =
-    auth_client.user_management.load_sealed_session(load_input)
+    client.user_management.load_sealed_session(load_input)
 }
 ```
 
