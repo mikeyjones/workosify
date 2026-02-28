@@ -174,6 +174,31 @@ pub type InvitationList {
   )
 }
 
+pub type SendInvitation {
+  SendInvitation(
+    email: String,
+    organization_id: Option(String),
+    expires_in_days: Option(Int),
+    inviter_user_id: Option(String),
+    role_slug: Option(String),
+    locale: Option(String),
+  )
+}
+
+pub type ListInvitations {
+  ListInvitations(
+    email: Option(String),
+    organization_id: Option(String),
+  )
+}
+
+pub type ResendInvitation {
+  ResendInvitation(
+    invitation_id: String,
+    locale: Option(String),
+  )
+}
+
 pub type ApiKeyOwner {
   ApiKeyOwner(
     owner_type: String,

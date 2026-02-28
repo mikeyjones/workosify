@@ -75,6 +75,39 @@ pub fn user_management_exposes_authentication_helpers_test() {
   let _ = client.user_management.authenticate_with_refresh_token(refresh_input)
 }
 
+pub fn user_management_exposes_invitation_helpers_test() {
+  let assert Ok(client) = workos.new("sk_test_123")
+
+  let send_input =
+    types.SendInvitation(
+      email: "marcelina@example.com",
+      organization_id: option.Some("org_123"),
+      expires_in_days: option.Some(7),
+      inviter_user_id: option.Some("user_admin_123"),
+      role_slug: option.Some("member"),
+      locale: option.Some("en"),
+    )
+  let _ = client.user_management.send_invitation(send_input)
+  let _ = client.user_management.get_invitation("inv_123")
+  let _ = client.user_management.find_invitation_by_token("inv_token_123")
+
+  let list_input =
+    types.ListInvitations(
+      email: option.Some("marcelina@example.com"),
+      organization_id: option.Some("org_123"),
+    )
+  let _ = client.user_management.list_invitations(list_input)
+  let _ = client.user_management.accept_invitation("inv_123")
+
+  let resend_input =
+    types.ResendInvitation(
+      invitation_id: "inv_123",
+      locale: option.Some("en"),
+    )
+  let _ = client.user_management.resend_invitation(resend_input)
+  let _ = client.user_management.revoke_invitation("inv_123")
+}
+
 pub fn create_and_update_organization_accept_typed_payloads_test() {
   let assert Ok(client) = workos.new("sk_test_123")
 

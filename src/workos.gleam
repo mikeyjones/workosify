@@ -5,6 +5,7 @@ import workos/api_key
 import workos/authentication
 import workos/config
 import workos/feature_flag
+import workos/invitation
 import workos/jwt
 import workos/organization
 import workos/session
@@ -38,8 +39,13 @@ import workos/types.{
   type CreateUser,
   type JwtClaims,
   type ListUsers,
+  type ListInvitations,
   type ManagedUser,
   type ManagedUserList,
+  type Invitation,
+  type InvitationList,
+  type ResendInvitation,
+  type SendInvitation,
   type SessionData,
   type UpdateOrganization,
   type UpdateUser,
@@ -75,6 +81,13 @@ pub type UserManagement {
       AuthenticationResponse,
       WorkosError,
     ),
+    send_invitation: fn(SendInvitation) -> Result(Invitation, WorkosError),
+    get_invitation: fn(String) -> Result(Invitation, WorkosError),
+    find_invitation_by_token: fn(String) -> Result(Invitation, WorkosError),
+    list_invitations: fn(ListInvitations) -> Result(InvitationList, WorkosError),
+    accept_invitation: fn(String) -> Result(Invitation, WorkosError),
+    resend_invitation: fn(ResendInvitation) -> Result(Invitation, WorkosError),
+    revoke_invitation: fn(String) -> Result(Invitation, WorkosError),
     authorization_url: fn(String) -> String,
     exchange_code_for_session: fn(ExchangeCodeForSession) -> Result(
       SessionData,
@@ -249,6 +262,35 @@ fn user_management(cfg: config.Config) -> UserManagement {
     },
     authenticate_with_totp: fn(input: AuthenticateWithTotp) {
       authentication.authenticate_with_totp(cfg, input)
+    },
+    send_invitation: fn(input: SendInvitation) {
+      invitation.send(
+        cfg,
+        input.email,
+        input.organization_id,
+        input.expires_in_days,
+        input.inviter_user_id,
+        input.role_slug,
+        input.locale,
+      )
+    },
+    get_invitation: fn(invitation_id: String) {
+      invitation.get_by_id(cfg, invitation_id)
+    },
+    find_invitation_by_token: fn(invitation_token: String) {
+      invitation.find_by_token(cfg, invitation_token)
+    },
+    list_invitations: fn(input: ListInvitations) {
+      invitation.list(cfg, input.email, input.organization_id)
+    },
+    accept_invitation: fn(invitation_id: String) {
+      invitation.accept(cfg, invitation_id)
+    },
+    resend_invitation: fn(input: ResendInvitation) {
+      invitation.resend(cfg, input.invitation_id, input.locale)
+    },
+    revoke_invitation: fn(invitation_id: String) {
+      invitation.revoke(cfg, invitation_id)
     },
     authorization_url: fn(state: String) { session.authorization_url(cfg, state) },
     exchange_code_for_session: fn(input: ExchangeCodeForSession) {
