@@ -1,3 +1,4 @@
+import gleam/json
 import gleam/option
 import gleam/result
 import gleam/string
@@ -11,7 +12,34 @@ import workos/organization
 import workos/session
 import workos/user
 import workos/types.{
+  AuthenticateRequestInput,
+  AuthenticateWithCode,
+  AuthenticateWithEmailVerification,
+  AuthenticateWithMagicAuth,
+  AuthenticateWithOrganizationSelection,
+  AuthenticateWithPassword,
+  AuthenticateWithRefreshToken,
+  AuthenticateWithTotp,
+  AuthorizationUrlInput,
   ConfigError,
+  CreateApiKeyForOrganization,
+  CreateOrganization,
+  CreateUser,
+  ExchangeCodeForSession,
+  ExchangeRefreshTokenForSession,
+  GetLogoutUrl,
+  GetLogoutUrlFromSealedSession,
+  GetLogoutUrlFromSessionCookie,
+  ListInvitations,
+  ListUsers,
+  LoadSealedSession,
+  OrganizationDomainInput,
+  RefreshSealedSession,
+  ResendInvitation,
+  SendInvitation,
+  UpdateOrganization,
+  UpdateUser,
+  VerifyAccessTokenInput,
   type AuthenticateWithCode,
   type AuthenticateWithEmailVerification,
   type AuthenticateWithMagicAuth,
@@ -36,6 +64,7 @@ import workos/types.{
   type LoadSealedSession,
   type ManagedOrganization,
   type ManagedOrganizationList,
+  type OrganizationDomainInput,
   type VerifyAccessTokenInput,
   type SealedSessionRefreshResult,
   type RefreshSealedSession,
@@ -219,6 +248,380 @@ pub fn new(api_key: String) -> Result(Client, WorkosError) {
       api_management: api_management(cfg),
       feature_management: feature_management(cfg),
     ),
+  )
+}
+
+pub fn organization_domain_input(domain: String, state: String) -> OrganizationDomainInput {
+  OrganizationDomainInput(domain: domain, state: state)
+}
+
+pub fn create_user_input(
+  email: String,
+  password: option.Option(String),
+  password_hash: option.Option(String),
+  password_hash_type: option.Option(String),
+  first_name: option.Option(String),
+  last_name: option.Option(String),
+  email_verified: option.Option(Bool),
+  external_id: option.Option(String),
+) -> CreateUser {
+  CreateUser(
+    email: email,
+    password: password,
+    password_hash: password_hash,
+    password_hash_type: password_hash_type,
+    first_name: first_name,
+    last_name: last_name,
+    email_verified: email_verified,
+    external_id: external_id,
+  )
+}
+
+pub fn update_user_input(
+  user_id: String,
+  email: option.Option(String),
+  first_name: option.Option(String),
+  last_name: option.Option(String),
+  email_verified: option.Option(Bool),
+  password: option.Option(String),
+  password_hash: option.Option(String),
+  password_hash_type: option.Option(String),
+  external_id: option.Option(String),
+  locale: option.Option(String),
+) -> UpdateUser {
+  UpdateUser(
+    user_id: user_id,
+    email: email,
+    first_name: first_name,
+    last_name: last_name,
+    email_verified: email_verified,
+    password: password,
+    password_hash: password_hash,
+    password_hash_type: password_hash_type,
+    external_id: external_id,
+    locale: locale,
+  )
+}
+
+pub fn list_users_input(
+  email: option.Option(String),
+  organization_id: option.Option(String),
+) -> ListUsers {
+  ListUsers(email: email, organization_id: organization_id)
+}
+
+pub fn create_organization_input(
+  name: String,
+  domain_data: option.Option(List(OrganizationDomainInput)),
+  external_id: option.Option(String),
+  metadata: option.Option(json.Json),
+) -> CreateOrganization {
+  CreateOrganization(
+    name: name,
+    domain_data: domain_data,
+    external_id: external_id,
+    metadata: metadata,
+  )
+}
+
+pub fn update_organization_input(
+  organization_id: String,
+  name: option.Option(String),
+  domain_data: option.Option(List(OrganizationDomainInput)),
+  stripe_customer_id: option.Option(String),
+  external_id: option.Option(String),
+  metadata: option.Option(json.Json),
+) -> UpdateOrganization {
+  UpdateOrganization(
+    organization_id: organization_id,
+    name: name,
+    domain_data: domain_data,
+    stripe_customer_id: stripe_customer_id,
+    external_id: external_id,
+    metadata: metadata,
+  )
+}
+
+pub fn create_api_key_for_organization_input(
+  organization_id: String,
+  name: String,
+  permissions: option.Option(List(String)),
+) -> CreateApiKeyForOrganization {
+  CreateApiKeyForOrganization(
+    organization_id: organization_id,
+    name: name,
+    permissions: permissions,
+  )
+}
+
+pub fn authenticate_with_code_input(
+  client_id: String,
+  code: String,
+  code_verifier: option.Option(String),
+  invitation_token: option.Option(String),
+  ip_address: option.Option(String),
+  user_agent: option.Option(String),
+) -> AuthenticateWithCode {
+  AuthenticateWithCode(
+    client_id: client_id,
+    code: code,
+    code_verifier: code_verifier,
+    invitation_token: invitation_token,
+    ip_address: ip_address,
+    user_agent: user_agent,
+  )
+}
+
+pub fn authenticate_with_email_verification_input(
+  client_id: String,
+  code: String,
+  pending_authentication_token: String,
+  ip_address: option.Option(String),
+  user_agent: option.Option(String),
+) -> AuthenticateWithEmailVerification {
+  AuthenticateWithEmailVerification(
+    client_id: client_id,
+    code: code,
+    pending_authentication_token: pending_authentication_token,
+    ip_address: ip_address,
+    user_agent: user_agent,
+  )
+}
+
+pub fn authenticate_with_magic_auth_input(
+  client_id: String,
+  code: String,
+  email: String,
+  invitation_token: option.Option(String),
+  ip_address: option.Option(String),
+  user_agent: option.Option(String),
+) -> AuthenticateWithMagicAuth {
+  AuthenticateWithMagicAuth(
+    client_id: client_id,
+    code: code,
+    email: email,
+    invitation_token: invitation_token,
+    ip_address: ip_address,
+    user_agent: user_agent,
+  )
+}
+
+pub fn authenticate_with_organization_selection_input(
+  client_id: String,
+  pending_authentication_token: String,
+  organization_id: String,
+  ip_address: option.Option(String),
+  user_agent: option.Option(String),
+) -> AuthenticateWithOrganizationSelection {
+  AuthenticateWithOrganizationSelection(
+    client_id: client_id,
+    pending_authentication_token: pending_authentication_token,
+    organization_id: organization_id,
+    ip_address: ip_address,
+    user_agent: user_agent,
+  )
+}
+
+pub fn authenticate_with_password_input(
+  client_id: String,
+  email: String,
+  password: String,
+  invitation_token: option.Option(String),
+  ip_address: option.Option(String),
+  user_agent: option.Option(String),
+) -> AuthenticateWithPassword {
+  AuthenticateWithPassword(
+    client_id: client_id,
+    email: email,
+    password: password,
+    invitation_token: invitation_token,
+    ip_address: ip_address,
+    user_agent: user_agent,
+  )
+}
+
+pub fn authenticate_with_refresh_token_input(
+  client_id: String,
+  refresh_token: String,
+  organization_id: option.Option(String),
+  ip_address: option.Option(String),
+  user_agent: option.Option(String),
+) -> AuthenticateWithRefreshToken {
+  AuthenticateWithRefreshToken(
+    client_id: client_id,
+    refresh_token: refresh_token,
+    organization_id: organization_id,
+    ip_address: ip_address,
+    user_agent: user_agent,
+  )
+}
+
+pub fn authenticate_with_totp_input(
+  client_id: String,
+  code: String,
+  authentication_challenge_id: String,
+  pending_authentication_token: String,
+  ip_address: option.Option(String),
+  user_agent: option.Option(String),
+) -> AuthenticateWithTotp {
+  AuthenticateWithTotp(
+    client_id: client_id,
+    code: code,
+    authentication_challenge_id: authentication_challenge_id,
+    pending_authentication_token: pending_authentication_token,
+    ip_address: ip_address,
+    user_agent: user_agent,
+  )
+}
+
+pub fn send_invitation_input(
+  email: String,
+  organization_id: option.Option(String),
+  expires_in_days: option.Option(Int),
+  inviter_user_id: option.Option(String),
+  role_slug: option.Option(String),
+  locale: option.Option(String),
+) -> SendInvitation {
+  SendInvitation(
+    email: email,
+    organization_id: organization_id,
+    expires_in_days: expires_in_days,
+    inviter_user_id: inviter_user_id,
+    role_slug: role_slug,
+    locale: locale,
+  )
+}
+
+pub fn list_invitations_input(
+  email: option.Option(String),
+  organization_id: option.Option(String),
+) -> ListInvitations {
+  ListInvitations(email: email, organization_id: organization_id)
+}
+
+pub fn resend_invitation_input(
+  invitation_id: String,
+  locale: option.Option(String),
+) -> ResendInvitation {
+  ResendInvitation(invitation_id: invitation_id, locale: locale)
+}
+
+pub fn authorization_url_input(client_id: String, state: String) -> AuthorizationUrlInput {
+  AuthorizationUrlInput(client_id: client_id, state: state)
+}
+
+pub fn exchange_code_for_session_input(
+  client_id: String,
+  code: String,
+  code_verifier: option.Option(String),
+  now_unix_seconds: Int,
+) -> ExchangeCodeForSession {
+  ExchangeCodeForSession(
+    client_id: client_id,
+    code: code,
+    code_verifier: code_verifier,
+    now_unix_seconds: now_unix_seconds,
+  )
+}
+
+pub fn exchange_refresh_token_for_session_input(
+  client_id: String,
+  refresh_token: String,
+  now_unix_seconds: Int,
+) -> ExchangeRefreshTokenForSession {
+  ExchangeRefreshTokenForSession(
+    client_id: client_id,
+    refresh_token: refresh_token,
+    now_unix_seconds: now_unix_seconds,
+  )
+}
+
+pub fn verify_access_token_input(
+  client_id: String,
+  token: String,
+  now_unix_seconds: Int,
+) -> VerifyAccessTokenInput {
+  VerifyAccessTokenInput(
+    client_id: client_id,
+    token: token,
+    now_unix_seconds: now_unix_seconds,
+  )
+}
+
+pub fn authenticate_request_input(
+  client_id: String,
+  headers: List(#(String, String)),
+  now_unix_seconds: Int,
+) -> AuthenticateRequestInput {
+  AuthenticateRequestInput(
+    client_id: client_id,
+    headers: headers,
+    now_unix_seconds: now_unix_seconds,
+  )
+}
+
+pub fn get_logout_url_input(
+  session_id: String,
+  return_to: option.Option(String),
+) -> GetLogoutUrl {
+  GetLogoutUrl(session_id: session_id, return_to: return_to)
+}
+
+pub fn get_logout_url_from_session_cookie_input(
+  client_id: String,
+  session_cookie: String,
+  now_unix_seconds: Int,
+  return_to: option.Option(String),
+) -> GetLogoutUrlFromSessionCookie {
+  GetLogoutUrlFromSessionCookie(
+    client_id: client_id,
+    session_cookie: session_cookie,
+    now_unix_seconds: now_unix_seconds,
+    return_to: return_to,
+  )
+}
+
+pub fn load_sealed_session_input(
+  client_id: String,
+  session_data: String,
+  cookie_password: String,
+  now_unix_seconds: Int,
+) -> LoadSealedSession {
+  LoadSealedSession(
+    client_id: client_id,
+    session_data: session_data,
+    cookie_password: cookie_password,
+    now_unix_seconds: now_unix_seconds,
+  )
+}
+
+pub fn refresh_sealed_session_input(
+  client_id: String,
+  session_data: String,
+  cookie_password: String,
+  now_unix_seconds: Int,
+) -> RefreshSealedSession {
+  RefreshSealedSession(
+    client_id: client_id,
+    session_data: session_data,
+    cookie_password: cookie_password,
+    now_unix_seconds: now_unix_seconds,
+  )
+}
+
+pub fn get_logout_url_from_sealed_session_input(
+  client_id: String,
+  session_data: String,
+  cookie_password: String,
+  now_unix_seconds: Int,
+  return_to: option.Option(String),
+) -> GetLogoutUrlFromSealedSession {
+  GetLogoutUrlFromSealedSession(
+    client_id: client_id,
+    session_data: session_data,
+    cookie_password: cookie_password,
+    now_unix_seconds: now_unix_seconds,
+    return_to: return_to,
   )
 }
 

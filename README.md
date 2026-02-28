@@ -10,14 +10,13 @@ gleam add wisp_workos@1
 ```gleam
 import gleam/option
 import workos
-import workos/types
 
 pub fn main() -> Nil {
   let assert Ok(client) = workos.new("sk_test_123")
 
   // Example: user management API
   let create_user_input =
-    types.CreateUser(
+    workos.create_user_input(
       email: "marcelina@example.com",
       password: option.Some("s3cret"),
       password_hash: option.None,
@@ -40,7 +39,7 @@ pub fn main() -> Nil {
 
   // Example: AuthKit authentication API
   let auth_input =
-    types.AuthenticateWithPassword(
+    workos.authenticate_with_password_input(
       client_id: "client_123",
       email: "marcelina@example.com",
       password: "s3cret",
@@ -54,7 +53,7 @@ pub fn main() -> Nil {
   // Example: logout URL API
   let logout_url =
     client.user_management.get_logout_url(
-      types.GetLogoutUrl(
+      workos.get_logout_url_input(
         session_id: "session_01HQAG1HENBZMAZD82YRXDFC0B",
         return_to: option.Some("https://your-app.com/signed-out"),
       ),
@@ -63,7 +62,7 @@ pub fn main() -> Nil {
 
   // Example: session helpers API
   let load_input =
-    types.LoadSealedSession(
+    workos.load_sealed_session_input(
       client_id: "client_123",
       session_data: "sealed_session_cookie_data",
       cookie_password: "super-secret",
