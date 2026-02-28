@@ -157,3 +157,27 @@ pub type FeatureFlagList {
     after: Option(String),
   )
 }
+
+pub type ManagedUser {
+  ManagedUser(
+    id: String,
+    email: String,
+    first_name: Option(String),
+    last_name: Option(String),
+    email_verified: Bool,
+    profile_picture_url: Option(String),
+    last_sign_in_at: Option(String),
+    external_id: Option(String),
+    locale: Option(String),
+    created_at: String,
+    updated_at: String,
+  )
+}
+
+pub type ManagedUserList {
+  ManagedUserList(
+    data: List(ManagedUser),
+    before: Option(String),
+    after: Option(String),
+  )
+}
