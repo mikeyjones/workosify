@@ -51,6 +51,16 @@ pub fn main() -> Nil {
     )
   let _auth_result =
     auth_client.user_management.authenticate_with_password(auth_input)
+
+  // Example: logout URL API
+  let logout_url =
+    auth_client.user_management.get_logout_url(
+      types.GetLogoutUrl(
+        session_id: "session_01HQAG1HENBZMAZD82YRXDFC0B",
+        return_to: option.Some("https://your-app.com/signed-out"),
+      ),
+    )
+  let _ = logout_url
 }
 ```
 

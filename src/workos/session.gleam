@@ -13,8 +13,11 @@ import workos/types.{
   AuthCodeExchange,
   AuthenticationError,
   AuthorizationError,
+  GetLogoutUrl,
   SessionData,
   type JwtClaims,
+  type GetLogoutUrl,
+  type GetLogoutUrlFromSessionCookie,
   type SessionData,
   type WorkosError,
 }
@@ -92,6 +95,46 @@ pub fn exchange_refresh_token_for_session(
       expires_at: expires_at,
       user: token_response.user,
       organization: token_response.organization,
+    ),
+  )
+}
+
+pub fn get_logout_url(config: Config, input: GetLogoutUrl) -> String {
+  let base_query = [#("session_id", input.session_id)]
+  let query = case input.return_to {
+    option.Some(return_to) -> [#("return_to", return_to), ..base_query]
+    option.None -> base_query
+  }
+
+  let encoded_query =
+    query
+    |> list.map(fn(param) {
+      uri.percent_encode(param.0) <> "=" <> uri.percent_encode(param.1)
+    })
+    |> string.join(with: "&")
+
+  config.api_base_url <> "/user_management/sessions/logout?" <> encoded_query
+}
+
+pub fn get_logout_url_from_session_cookie(
+  config: Config,
+  input: GetLogoutUrlFromSessionCookie,
+) -> Result(String, WorkosError) {
+  use session <- result.try(
+    cookie.decode_session_cookie_value(
+      config,
+      input.session_cookie,
+      input.now_unix_seconds,
+    ),
+  )
+  use claims <- result.try(
+    jwt.verify_access_token(config, session.access_token, input.now_unix_seconds),
+  )
+
+  Ok(
+    get_logout_url(
+      config,
+      GetLogoutUrl(session_id: claims.sid, return_to: input.return_to),
     ),
   )
 }

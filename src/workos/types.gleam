@@ -84,6 +84,21 @@ pub type ExchangeRefreshTokenForSession {
   )
 }
 
+pub type GetLogoutUrl {
+  GetLogoutUrl(
+    session_id: String,
+    return_to: Option(String),
+  )
+}
+
+pub type GetLogoutUrlFromSessionCookie {
+  GetLogoutUrlFromSessionCookie(
+    session_cookie: String,
+    now_unix_seconds: Int,
+    return_to: Option(String),
+  )
+}
+
 pub type JwtClaims {
   JwtClaims(
     sub: String,

@@ -134,4 +134,22 @@ pub fn user_management_exposes_session_helpers_test() {
   let _ = client.user_management.exchange_refresh_token_for_session(
     exchange_refresh,
   )
+
+  let logout_input =
+    types.GetLogoutUrl(
+      session_id: "session_123",
+      return_to: option.Some("https://example.com/signed-out"),
+    )
+  let _ = client.user_management.get_logout_url(logout_input)
+
+  let logout_from_cookie_input =
+    types.GetLogoutUrlFromSessionCookie(
+      session_cookie: "signed_cookie_123",
+      now_unix_seconds: 1_800_000_000,
+      return_to: option.None,
+    )
+  let _ =
+    client.user_management.get_logout_url_from_session_cookie(
+      logout_from_cookie_input,
+    )
 }

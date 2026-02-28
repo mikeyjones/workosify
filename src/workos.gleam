@@ -27,6 +27,8 @@ import workos/types.{
   type FeatureFlagList,
   type ExchangeCodeForSession,
   type ExchangeRefreshTokenForSession,
+  type GetLogoutUrl,
+  type GetLogoutUrlFromSessionCookie,
   type ManagedOrganization,
   type ManagedOrganizationList,
   type CreateUser,
@@ -86,6 +88,11 @@ pub type UserManagement {
     require_permission: fn(JwtClaims, String) -> Result(Nil, WorkosError),
     require_organization: fn(JwtClaims, String) -> Result(Nil, WorkosError),
     now_unix_seconds: fn() -> Int,
+    get_logout_url: fn(GetLogoutUrl) -> String,
+    get_logout_url_from_session_cookie: fn(GetLogoutUrlFromSessionCookie) -> Result(
+      String,
+      WorkosError,
+    ),
     create_user: fn(CreateUser) -> Result(ManagedUser, WorkosError),
     delete_user: fn(String) -> Result(Nil, WorkosError),
     get_user_by_external_id: fn(String) -> Result(ManagedUser, WorkosError),
@@ -251,6 +258,12 @@ fn user_management(cfg: config.Config) -> UserManagement {
     require_permission: session.require_permission,
     require_organization: session.require_organization,
     now_unix_seconds: session.now_unix_seconds,
+    get_logout_url: fn(input: GetLogoutUrl) {
+      session.get_logout_url(cfg, input)
+    },
+    get_logout_url_from_session_cookie: fn(input: GetLogoutUrlFromSessionCookie) {
+      session.get_logout_url_from_session_cookie(cfg, input)
+    },
     create_user: fn(input: CreateUser) {
       user.create(cfg, input)
     },

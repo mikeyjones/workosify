@@ -113,6 +113,29 @@ pub fn authorization_url_includes_scope_when_configured_test() {
   assert string.contains(url, "scope=openid%20profile%20email")
 }
 
+pub fn get_logout_url_contains_required_params_test() {
+  let assert Ok(config) =
+    config.new(
+      client_id: "client_123",
+      api_key: "sk_test_123",
+      redirect_uri: "http://localhost:8000/callback",
+      cookie_secret: "super-secret",
+    )
+
+  let url =
+    session.get_logout_url(
+      config,
+      types.GetLogoutUrl(
+        session_id: "session_01HQAG1HENBZMAZD82YRXDFC0B",
+        return_to: option.Some("https://your-app.com/signed-out"),
+      ),
+    )
+
+  assert string.contains(url, "/user_management/sessions/logout?")
+  assert string.contains(url, "session_id=session_01HQAG1HENBZMAZD82YRXDFC0B")
+  assert string.contains(url, "return_to=https%3A%2F%2Fyour-app.com%2Fsigned-out")
+}
+
 pub fn jwt_authentication_accepts_valid_token_test() {
   let assert Ok(config) = demo_config()
   let sign_key = test_signing_key()
