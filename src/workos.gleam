@@ -2,6 +2,7 @@ import gleam/json
 import gleam/option
 import gleam/result
 import gleam/string
+import gleam/http/cookie
 import workos/api_key
 import workos/authentication
 import workos/config
@@ -217,9 +218,8 @@ pub type Client {
   )
 }
 
-const placeholder_client_id = "client_required_per_call"
-const placeholder_redirect_uri = "http://localhost"
-const placeholder_cookie_secret = "wisp_workos_placeholder_cookie_secret"
+const default_redirect_uri = "http://localhost"
+const default_cookie_secret = "wisp_workos_default_cookie_secret"
 
 /// Creates a WorkOS client from an API key.
 ///
@@ -240,13 +240,13 @@ const placeholder_cookie_secret = "wisp_workos_placeholder_cookie_secret"
 /// }
 /// ```
 pub fn new(api_key: String) -> Result(Client, WorkosError) {
-  use cfg <- result.try(build_config(api_key, placeholder_client_id))
+  use _ <- result.try(validate_api_key(api_key))
   Ok(
     Client(
-      user_management: user_management(cfg),
-      org_management: org_management(cfg),
-      api_management: api_management(cfg),
-      feature_management: feature_management(cfg),
+      user_management: user_management(api_key),
+      org_management: org_management(api_key),
+      api_management: api_management(api_key),
+      feature_management: feature_management(api_key),
     ),
   )
 }
@@ -625,41 +625,49 @@ pub fn get_logout_url_from_sealed_session_input(
   )
 }
 
-fn user_management(cfg: config.Config) -> UserManagement {
+fn user_management(api_key: String) -> UserManagement {
   UserManagement(
     authenticate_with_code: fn(input: AuthenticateWithCode) {
-      authentication.authenticate_with_code(with_client_id(cfg, input.client_id), input)
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
+      authentication.authenticate_with_code(cfg, input)
     },
     authenticate_with_email_verification: fn(input: AuthenticateWithEmailVerification) {
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
       authentication.authenticate_with_email_verification(
-        with_client_id(cfg, input.client_id),
+        cfg,
         input,
       )
     },
     authenticate_with_magic_auth: fn(input: AuthenticateWithMagicAuth) {
-      authentication.authenticate_with_magic_auth(with_client_id(cfg, input.client_id), input)
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
+      authentication.authenticate_with_magic_auth(cfg, input)
     },
     authenticate_with_organization_selection: fn(
       input: AuthenticateWithOrganizationSelection,
     ) {
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
       authentication.authenticate_with_organization_selection(
-        with_client_id(cfg, input.client_id),
+        cfg,
         input,
       )
     },
     authenticate_with_password: fn(input: AuthenticateWithPassword) {
-      authentication.authenticate_with_password(with_client_id(cfg, input.client_id), input)
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
+      authentication.authenticate_with_password(cfg, input)
     },
     authenticate_with_refresh_token: fn(input: AuthenticateWithRefreshToken) {
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
       authentication.authenticate_with_refresh_token(
-        with_client_id(cfg, input.client_id),
+        cfg,
         input,
       )
     },
     authenticate_with_totp: fn(input: AuthenticateWithTotp) {
-      authentication.authenticate_with_totp(with_client_id(cfg, input.client_id), input)
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
+      authentication.authenticate_with_totp(cfg, input)
     },
     send_invitation: fn(input: SendInvitation) {
+      use cfg <- result.try(config_for(api_key, option.None))
       invitation.send(
         cfg,
         input.email,
@@ -671,51 +679,64 @@ fn user_management(cfg: config.Config) -> UserManagement {
       )
     },
     get_invitation: fn(invitation_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
       invitation.get_by_id(cfg, invitation_id)
     },
     find_invitation_by_token: fn(invitation_token: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
       invitation.find_by_token(cfg, invitation_token)
     },
     list_invitations: fn(input: ListInvitations) {
+      use cfg <- result.try(config_for(api_key, option.None))
       invitation.list(cfg, input.email, input.organization_id)
     },
     accept_invitation: fn(invitation_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
       invitation.accept(cfg, invitation_id)
     },
     resend_invitation: fn(input: ResendInvitation) {
+      use cfg <- result.try(config_for(api_key, option.None))
       invitation.resend(cfg, input.invitation_id, input.locale)
     },
     revoke_invitation: fn(invitation_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
       invitation.revoke(cfg, invitation_id)
     },
     authorization_url: fn(input: AuthorizationUrlInput) {
-      session.authorization_url(with_client_id(cfg, input.client_id), input.state)
+      session.authorization_url(
+        config_for_unchecked(api_key, option.Some(input.client_id)),
+        input.state,
+      )
     },
     exchange_code_for_session: fn(input: ExchangeCodeForSession) {
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
       session.exchange_code_for_session(
-        with_client_id(cfg, input.client_id),
+        cfg,
         input.code,
         input.code_verifier,
         input.now_unix_seconds,
       )
     },
     exchange_refresh_token_for_session: fn(input: ExchangeRefreshTokenForSession) {
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
       session.exchange_refresh_token_for_session(
-        with_client_id(cfg, input.client_id),
+        cfg,
         input.refresh_token,
         input.now_unix_seconds,
       )
     },
     verify_access_token: fn(input: VerifyAccessTokenInput) {
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
       jwt.verify_access_token(
-        with_client_id(cfg, input.client_id),
+        cfg,
         input.token,
         input.now_unix_seconds,
       )
     },
     authenticate_request: fn(input: AuthenticateRequestInput) {
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
       session.authenticate_request(
-        with_client_id(cfg, input.client_id),
+        cfg,
         input.headers,
         input.now_unix_seconds,
       )
@@ -724,102 +745,182 @@ fn user_management(cfg: config.Config) -> UserManagement {
     require_organization: session.require_organization,
     now_unix_seconds: session.now_unix_seconds,
     get_logout_url: fn(input: GetLogoutUrl) {
-      session.get_logout_url(cfg, input)
+      session.get_logout_url(config_for_unchecked(api_key, option.None), input)
     },
     get_logout_url_from_session_cookie: fn(input: GetLogoutUrlFromSessionCookie) {
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
       session.get_logout_url_from_session_cookie(
-        with_client_id(cfg, input.client_id),
+        cfg,
         input,
       )
     },
     load_sealed_session: fn(input: LoadSealedSession) {
-      session.load_sealed_session(with_client_id(cfg, input.client_id), input)
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
+      session.load_sealed_session(cfg, input)
     },
     authenticate_sealed_session: fn(input: LoadSealedSession) {
-      session.authenticate_sealed_session(with_client_id(cfg, input.client_id), input)
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
+      session.authenticate_sealed_session(cfg, input)
     },
     refresh_sealed_session: fn(input: RefreshSealedSession) {
-      session.refresh_sealed_session(with_client_id(cfg, input.client_id), input)
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
+      session.refresh_sealed_session(cfg, input)
     },
     get_logout_url_from_sealed_session: fn(input: GetLogoutUrlFromSealedSession) {
+      use cfg <- result.try(config_for(api_key, option.Some(input.client_id)))
       session.get_logout_url_from_sealed_session(
-        with_client_id(cfg, input.client_id),
+        cfg,
         input,
       )
     },
     create_user: fn(input: CreateUser) {
+      use cfg <- result.try(config_for(api_key, option.None))
       user.create(cfg, input)
     },
-    delete_user: fn(user_id: String) { user.delete_by_id(cfg, user_id) },
+    delete_user: fn(user_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      user.delete_by_id(cfg, user_id)
+    },
     get_user_by_external_id: fn(external_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
       user.get_by_external_id(cfg, external_id)
     },
-    get_user: fn(user_id: String) { user.get_by_id(cfg, user_id) },
+    get_user: fn(user_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      user.get_by_id(cfg, user_id)
+    },
     list_users: fn(input: ListUsers) {
+      use cfg <- result.try(config_for(api_key, option.None))
       user.list(cfg, input)
     },
     update_user: fn(input: UpdateUser) {
+      use cfg <- result.try(config_for(api_key, option.None))
       user.update(cfg, input)
     },
   )
 }
 
-fn org_management(cfg: config.Config) -> OrgManagement {
+fn org_management(api_key: String) -> OrgManagement {
   OrgManagement(
     create_organization: fn(input: CreateOrganization) {
+      use cfg <- result.try(config_for(api_key, option.None))
       organization.create(cfg, input)
     },
     delete_organization: fn(organization_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
       organization.delete_by_id(cfg, organization_id)
     },
     get_organization_by_external_id: fn(external_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
       organization.get_by_external_id(cfg, external_id)
     },
     get_organization: fn(organization_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
       organization.get_by_id(cfg, organization_id)
     },
     list_organizations: fn(domains: option.Option(List(String))) {
+      use cfg <- result.try(config_for(api_key, option.None))
       organization.list(cfg, domains)
     },
     update_organization: fn(input: UpdateOrganization) {
+      use cfg <- result.try(config_for(api_key, option.None))
       organization.update(cfg, input)
     },
   )
 }
 
-fn api_management(cfg: config.Config) -> ApiManagement {
+fn api_management(api_key: String) -> ApiManagement {
   ApiManagement(
     create_api_key_for_organization: fn(input: CreateApiKeyForOrganization) {
+      use cfg <- result.try(config_for(api_key, option.None))
       api_key.create_for_organization(cfg, input)
     },
     list_api_keys_for_organization: fn(organization_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
       api_key.list_for_organization(cfg, organization_id)
     },
-    delete_api_key: fn(api_key_id: String) { api_key.delete_by_id(cfg, api_key_id) },
-    validate_api_key: fn(value: String) { api_key.validate(cfg, value) },
+    delete_api_key: fn(api_key_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      api_key.delete_by_id(cfg, api_key_id)
+    },
+    validate_api_key: fn(value: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      api_key.validate(cfg, value)
+    },
   )
 }
 
-fn feature_management(cfg: config.Config) -> FeatureManagement {
+fn feature_management(api_key: String) -> FeatureManagement {
   FeatureManagement(
-    list_feature_flags: fn() { feature_flag.list(cfg) },
-    get_feature_flag: fn(slug: String) { feature_flag.get_by_slug(cfg, slug) },
-    enable_feature_flag: fn(slug: String) { feature_flag.enable(cfg, slug) },
-    disable_feature_flag: fn(slug: String) { feature_flag.disable(cfg, slug) },
+    list_feature_flags: fn() {
+      use cfg <- result.try(config_for(api_key, option.None))
+      feature_flag.list(cfg)
+    },
+    get_feature_flag: fn(slug: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      feature_flag.get_by_slug(cfg, slug)
+    },
+    enable_feature_flag: fn(slug: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      feature_flag.enable(cfg, slug)
+    },
+    disable_feature_flag: fn(slug: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      feature_flag.disable(cfg, slug)
+    },
   )
 }
 
-fn build_config(api_key: String, client_id: String) -> Result(config.Config, WorkosError) {
-  config.new(
-    client_id: client_id,
+fn config_for(
+  api_key: String,
+  client_id: option.Option(String),
+) -> Result(config.Config, WorkosError) {
+  case client_id {
+    option.Some(client_id) ->
+      config.new(
+        client_id: client_id,
+        api_key: api_key,
+        redirect_uri: default_redirect_uri,
+        cookie_secret: default_cookie_secret,
+      )
+      |> result.map(config.with_cookie_secure(_, False))
+      |> result.map_error(fn(err) { ConfigError(string.inspect(err)) })
+    option.None -> Ok(config_for_unchecked(api_key, option.None))
+  }
+}
+
+fn config_for_unchecked(
+  api_key: String,
+  client_id: option.Option(String),
+) -> config.Config {
+  let resolved_client_id = case client_id {
+    option.Some(value) -> value
+    option.None -> ""
+  }
+  config.Config(
+    client_id: resolved_client_id,
     api_key: api_key,
-    redirect_uri: placeholder_redirect_uri,
-    cookie_secret: placeholder_cookie_secret,
+    redirect_uri: default_redirect_uri,
+    api_base_url: "https://api.workos.com",
+    authorize_path: "/user_management/authorize",
+    authenticate_path: "/user_management/authenticate",
+    jwks_base_url: "https://api.workos.com",
+    cookie_name: "__workos_session",
+    cookie_secret: default_cookie_secret,
+    cookie_secure: False,
+    cookie_same_site: cookie.Lax,
+    cookie_domain: option.None,
+    cookie_path: "/",
+    cookie_max_age_seconds: 60 * 60 * 24,
+    scope: option.None,
+    jwt_issuer: "https://api.workos.com/",
+    jwt_audience: resolved_client_id,
   )
-  |> result.map(config.with_cookie_secure(_, False))
-  |> result.map_error(fn(err) { ConfigError(string.inspect(err)) })
 }
 
-fn with_client_id(cfg: config.Config, client_id: String) -> config.Config {
-  config.Config(..cfg, client_id: client_id, jwt_audience: client_id)
+fn validate_api_key(api_key: String) -> Result(Nil, WorkosError) {
+  case string.trim(api_key) == "" {
+    True -> Error(ConfigError("MissingRequiredField(\"api_key\")"))
+    False -> Ok(Nil)
+  }
 }
