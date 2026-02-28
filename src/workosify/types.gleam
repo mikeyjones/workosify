@@ -323,6 +323,166 @@ pub type UpdateRole {
   )
 }
 
+pub type Permission {
+  Permission(
+    id: String,
+    slug: String,
+    name: String,
+    description: Option(String),
+    system: Bool,
+    created_at: String,
+    updated_at: String,
+  )
+}
+
+pub type PermissionList {
+  PermissionList(
+    data: List(Permission),
+    before: Option(String),
+    after: Option(String),
+  )
+}
+
+pub type CreatePermission {
+  CreatePermission(
+    slug: String,
+    name: String,
+    description: Option(String),
+  )
+}
+
+pub type UpdatePermission {
+  UpdatePermission(
+    name: Option(String),
+    description: Option(String),
+  )
+}
+
+pub type FgaResource {
+  FgaResource(
+    resource_type: String,
+    resource_id: String,
+    meta: Option(json.Json),
+  )
+}
+
+pub type FgaResourceList {
+  FgaResourceList(
+    data: List(FgaResource),
+    before: Option(String),
+    after: Option(String),
+  )
+}
+
+pub type FgaSubject {
+  FgaSubject(
+    resource_type: String,
+    resource_id: String,
+    relation: Option(String),
+  )
+}
+
+pub type FgaWarrant {
+  FgaWarrant(
+    resource_type: String,
+    resource_id: String,
+    relation: String,
+    subject: FgaSubject,
+    policy: Option(String),
+  )
+}
+
+pub type FgaWarrantList {
+  FgaWarrantList(
+    data: List(FgaWarrant),
+    before: Option(String),
+    after: Option(String),
+  )
+}
+
+pub type CreateFgaResource {
+  CreateFgaResource(
+    resource: FgaResource,
+  )
+}
+
+pub type UpdateFgaResource {
+  UpdateFgaResource(
+    resource: FgaResource,
+    meta: json.Json,
+  )
+}
+
+pub type BatchWriteFgaResources {
+  BatchWriteFgaResources(
+    op: String,
+    resources: List(FgaResource),
+  )
+}
+
+pub type WriteFgaWarrant {
+  WriteFgaWarrant(
+    op: Option(String),
+    resource: FgaResource,
+    relation: String,
+    subject: FgaSubject,
+    policy: Option(String),
+  )
+}
+
+pub type CheckFgaWarrant {
+  CheckFgaWarrant(
+    resource: FgaResource,
+    relation: String,
+    subject: FgaSubject,
+    context: Option(json.Json),
+  )
+}
+
+pub type CheckFgaInput {
+  CheckFgaInput(
+    op: Option(String),
+    checks: List(CheckFgaWarrant),
+    debug: Option(Bool),
+  )
+}
+
+pub type FgaCheckResult {
+  FgaCheckResult(
+    result: String,
+    is_implicit: Bool,
+    warrant_token: String,
+  )
+}
+
+pub type QueryFgaInput {
+  QueryFgaInput(
+    q: String,
+    context: Option(json.Json),
+    limit: Option(Int),
+    after: Option(String),
+  )
+}
+
+pub type FgaQueryResult {
+  FgaQueryResult(
+    resource_type: String,
+    resource_id: String,
+    relation: String,
+    warrant: FgaWarrant,
+    is_implicit: Bool,
+    meta: Option(json.Json),
+  )
+}
+
+pub type FgaQueryResultList {
+  FgaQueryResultList(
+    data: List(FgaQueryResult),
+    before: Option(String),
+    after: Option(String),
+  )
+}
+
 pub type ManagedUser {
   ManagedUser(
     id: String,

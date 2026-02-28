@@ -7,9 +7,11 @@ import workosify/api_key
 import workosify/authentication
 import workosify/config
 import workosify/feature_flag
+import workosify/fga
 import workosify/invitation
 import workosify/jwt
 import workosify/organization
+import workosify/permission
 import workosify/role
 import workosify/session
 import workosify/types.{
@@ -19,27 +21,37 @@ import workosify/types.{
   type AuthenticateWithPassword, type AuthenticateWithRefreshToken,
   type AuthenticateWithTotp, type AuthenticationResponse,
   type AuthorizationUrlInput, type CreateApiKeyForOrganization,
-  type CreateOrganization, type CreateRole, type CreateUser,
+  type CreateOrganization, type CreatePermission, type CreateRole, type CreateUser,
+  type CreateFgaResource,
   type ExchangeCodeForSession,
   type ExchangeRefreshTokenForSession, type FeatureFlag, type FeatureFlagList,
+  type FgaCheckResult, type FgaQueryResultList, type FgaResource,
+  type FgaResourceList, type FgaSubject, type FgaWarrantList,
   type GetLogoutUrl, type GetLogoutUrlFromSealedSession,
   type GetLogoutUrlFromSessionCookie, type Invitation, type InvitationList,
   type JwtClaims, type ListInvitations, type ListUsers, type LoadSealedSession,
   type ManagedOrganization, type ManagedOrganizationList, type ManagedUser,
-  type ManagedUserList, type OrganizationDomainInput, type RefreshSealedSession,
-  type ResendInvitation, type Role, type RoleList,
+  type ManagedUserList, type OrganizationDomainInput, type Permission,
+  type PermissionList, type QueryFgaInput, type RefreshSealedSession,
+  type ResendInvitation, type Role, type RoleList, type UpdateFgaResource,
   type SealedSessionRefreshResult, type SendInvitation, type SessionData,
-  type UpdateOrganization, type UpdateRole, type UpdateUser,
+  type UpdateOrganization, type UpdatePermission, type UpdateRole,
+  type UpdateUser, type WriteFgaWarrant, type BatchWriteFgaResources,
+  type CheckFgaInput, type CheckFgaWarrant,
   type VerifyAccessTokenInput, type WorkosError, AuthenticateRequestInput,
   AuthenticateWithCode, AuthenticateWithEmailVerification,
   AuthenticateWithMagicAuth, AuthenticateWithOrganizationSelection,
   AuthenticateWithPassword, AuthenticateWithRefreshToken, AuthenticateWithTotp,
   AuthorizationUrlInput, ConfigError, CreateApiKeyForOrganization,
-  CreateOrganization, CreateRole, CreateUser, ExchangeCodeForSession,
+  CreateOrganization, CreatePermission, CreateRole, CreateUser,
+  CreateFgaResource,
+  ExchangeCodeForSession,
   ExchangeRefreshTokenForSession, GetLogoutUrl, GetLogoutUrlFromSealedSession,
   GetLogoutUrlFromSessionCookie, ListInvitations, ListUsers, LoadSealedSession,
-  OrganizationDomainInput, RefreshSealedSession, ResendInvitation,
-  SendInvitation, UpdateOrganization, UpdateRole, UpdateUser,
+  OrganizationDomainInput, RefreshSealedSession, ResendInvitation, FgaResource,
+  FgaSubject, WriteFgaWarrant, UpdateFgaResource, BatchWriteFgaResources,
+  CheckFgaInput, CheckFgaWarrant, QueryFgaInput,
+  SendInvitation, UpdateOrganization, UpdatePermission, UpdateRole, UpdateUser,
   VerifyAccessTokenInput,
 }
 import workosify/user
@@ -160,6 +172,50 @@ pub type RoleManagement {
   )
 }
 
+pub type PermissionManagement {
+  PermissionManagement(
+    list_permissions: fn() -> Result(PermissionList, WorkosError),
+    get_permission: fn(String) -> Result(Permission, WorkosError),
+    create_permission: fn(CreatePermission) -> Result(Permission, WorkosError),
+    update_permission: fn(String, UpdatePermission) -> Result(Permission, WorkosError),
+    delete_permission: fn(String) -> Result(Nil, WorkosError),
+  )
+}
+
+pub type FgaManagement {
+  FgaManagement(
+    create_resource: fn(CreateFgaResource) -> Result(FgaResource, WorkosError),
+    get_resource: fn(String, String) -> Result(FgaResource, WorkosError),
+    list_resources: fn(
+      option.Option(String),
+      option.Option(String),
+      option.Option(Int),
+      option.Option(String),
+    ) -> Result(FgaResourceList, WorkosError),
+    update_resource: fn(UpdateFgaResource) -> Result(FgaResource, WorkosError),
+    delete_resource: fn(String, String) -> Result(Nil, WorkosError),
+    batch_write_resources: fn(BatchWriteFgaResources) -> Result(List(FgaResource), WorkosError),
+    write_warrant: fn(WriteFgaWarrant) -> Result(String, WorkosError),
+    batch_write_warrants: fn(List(WriteFgaWarrant)) -> Result(String, WorkosError),
+    list_warrants: fn(
+      option.Option(String),
+      option.Option(String),
+      option.Option(String),
+      option.Option(String),
+      option.Option(String),
+      option.Option(String),
+      option.Option(Int),
+      option.Option(String),
+    ) -> Result(FgaWarrantList, WorkosError),
+    check: fn(CheckFgaInput) -> Result(FgaCheckResult, WorkosError),
+    check_batch: fn(List(CheckFgaWarrant), option.Option(Bool)) -> Result(
+      List(FgaCheckResult),
+      WorkosError,
+    ),
+    query: fn(QueryFgaInput) -> Result(FgaQueryResultList, WorkosError),
+  )
+}
+
 pub type Client {
   Client(
     user_management: UserManagement,
@@ -167,6 +223,8 @@ pub type Client {
     api_management: ApiManagement,
     feature_management: FeatureManagement,
     role_management: RoleManagement,
+    permission_management: PermissionManagement,
+    fga_management: FgaManagement,
   )
 }
 
@@ -200,6 +258,8 @@ pub fn new(api_key: String) -> Result(Client, WorkosError) {
     api_management: api_management(api_key),
     feature_management: feature_management(api_key),
     role_management: role_management(api_key),
+    permission_management: permission_management(api_key),
+    fga_management: fga_management(api_key),
   ))
 }
 
@@ -477,6 +537,94 @@ pub fn update_role_input(
   description: option.Option(String),
 ) -> UpdateRole {
   UpdateRole(name: name, description: description)
+}
+
+pub fn create_permission_input(
+  slug: String,
+  name: String,
+  description: option.Option(String),
+) -> CreatePermission {
+  CreatePermission(slug: slug, name: name, description: description)
+}
+
+pub fn update_permission_input(
+  name: option.Option(String),
+  description: option.Option(String),
+) -> UpdatePermission {
+  UpdatePermission(name: name, description: description)
+}
+
+pub fn fga_resource_input(
+  resource_type: String,
+  resource_id: String,
+  meta: option.Option(json.Json),
+) -> FgaResource {
+  FgaResource(resource_type: resource_type, resource_id: resource_id, meta: meta)
+}
+
+pub fn fga_subject_input(
+  resource_type: String,
+  resource_id: String,
+  relation: option.Option(String),
+) -> FgaSubject {
+  FgaSubject(resource_type: resource_type, resource_id: resource_id, relation: relation)
+}
+
+pub fn create_fga_resource_input(resource: FgaResource) -> CreateFgaResource {
+  CreateFgaResource(resource: resource)
+}
+
+pub fn update_fga_resource_input(resource: FgaResource, meta: json.Json) -> UpdateFgaResource {
+  UpdateFgaResource(resource: resource, meta: meta)
+}
+
+pub fn batch_write_fga_resources_input(
+  op: String,
+  resources: List(FgaResource),
+) -> BatchWriteFgaResources {
+  BatchWriteFgaResources(op: op, resources: resources)
+}
+
+pub fn write_fga_warrant_input(
+  op: option.Option(String),
+  resource: FgaResource,
+  relation: String,
+  subject: FgaSubject,
+  policy: option.Option(String),
+) -> WriteFgaWarrant {
+  WriteFgaWarrant(
+    op: op,
+    resource: resource,
+    relation: relation,
+    subject: subject,
+    policy: policy,
+  )
+}
+
+pub fn check_fga_warrant_input(
+  resource: FgaResource,
+  relation: String,
+  subject: FgaSubject,
+  context: option.Option(json.Json),
+) -> CheckFgaWarrant {
+  CheckFgaWarrant(resource: resource, relation: relation, subject: subject, context: context)
+}
+
+pub fn check_fga_input(
+  op: option.Option(String),
+  checks: List(CheckFgaWarrant),
+  debug: option.Option(Bool),
+) -> CheckFgaInput {
+  CheckFgaInput(op: op, checks: checks, debug: debug)
+}
+
+pub fn query_fga_input(
+  q: String,
+  context: option.Option(json.Json),
+  limit: option.Option(Int),
+  after: option.Option(String),
+) -> QueryFgaInput {
+  QueryFgaInput(q: q, context: context, limit: limit, after: after)
 }
 
 pub fn authenticate_with_code_input(
@@ -1066,6 +1214,108 @@ fn role_management(api_key: String) -> RoleManagement {
         role_slug,
         permission_slug,
       )
+    },
+  )
+}
+
+fn permission_management(api_key: String) -> PermissionManagement {
+  PermissionManagement(
+    list_permissions: fn() {
+      use cfg <- result.try(config_for(api_key, option.None))
+      permission.list(cfg)
+    },
+    get_permission: fn(permission_slug: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      permission.get_by_slug(cfg, permission_slug)
+    },
+    create_permission: fn(input: CreatePermission) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      permission.create(cfg, input)
+    },
+    update_permission: fn(permission_slug: String, input: UpdatePermission) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      permission.update(cfg, permission_slug, input)
+    },
+    delete_permission: fn(permission_slug: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      permission.delete(cfg, permission_slug)
+    },
+  )
+}
+
+fn fga_management(api_key: String) -> FgaManagement {
+  FgaManagement(
+    create_resource: fn(input: CreateFgaResource) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.create_resource(cfg, input)
+    },
+    get_resource: fn(resource_type: String, resource_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.get_resource(cfg, resource_type, resource_id)
+    },
+    list_resources: fn(
+      resource_type: option.Option(String),
+      search: option.Option(String),
+      limit: option.Option(Int),
+      after: option.Option(String),
+    ) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.list_resources(cfg, resource_type, search, limit, after)
+    },
+    update_resource: fn(input: UpdateFgaResource) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.update_resource(cfg, input)
+    },
+    delete_resource: fn(resource_type: String, resource_id: String) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.delete_resource(cfg, resource_type, resource_id)
+    },
+    batch_write_resources: fn(input: BatchWriteFgaResources) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.batch_write_resources(cfg, input)
+    },
+    write_warrant: fn(input: WriteFgaWarrant) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.write_warrant(cfg, input)
+    },
+    batch_write_warrants: fn(inputs: List(WriteFgaWarrant)) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.batch_write_warrants(cfg, inputs)
+    },
+    list_warrants: fn(
+      resource_type: option.Option(String),
+      resource_id: option.Option(String),
+      relation: option.Option(String),
+      subject_type: option.Option(String),
+      subject_id: option.Option(String),
+      subject_relation: option.Option(String),
+      limit: option.Option(Int),
+      after: option.Option(String),
+    ) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.list_warrants(
+        cfg,
+        resource_type,
+        resource_id,
+        relation,
+        subject_type,
+        subject_id,
+        subject_relation,
+        limit,
+        after,
+      )
+    },
+    check: fn(input: CheckFgaInput) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.check(cfg, input)
+    },
+    check_batch: fn(checks: List(CheckFgaWarrant), debug: option.Option(Bool)) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.check_batch(cfg, checks, debug)
+    },
+    query: fn(input: QueryFgaInput) {
+      use cfg <- result.try(config_for(api_key, option.None))
+      fga.query(cfg, input)
     },
   )
 }

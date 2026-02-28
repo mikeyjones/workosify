@@ -15,6 +15,8 @@ pub fn new_client_creates_manager_groups_test() {
   let _ = client.api_management
   let _ = client.feature_management
   let _ = client.role_management
+  let _ = client.permission_management
+  let _ = client.fga_management
 }
 
 pub fn update_user_accepts_typed_payload_test() {
