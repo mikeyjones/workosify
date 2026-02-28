@@ -99,6 +99,38 @@ pub type GetLogoutUrlFromSessionCookie {
   )
 }
 
+pub type LoadSealedSession {
+  LoadSealedSession(
+    session_data: String,
+    cookie_password: String,
+    now_unix_seconds: Int,
+  )
+}
+
+pub type RefreshSealedSession {
+  RefreshSealedSession(
+    session_data: String,
+    cookie_password: String,
+    now_unix_seconds: Int,
+  )
+}
+
+pub type GetLogoutUrlFromSealedSession {
+  GetLogoutUrlFromSealedSession(
+    session_data: String,
+    cookie_password: String,
+    now_unix_seconds: Int,
+    return_to: Option(String),
+  )
+}
+
+pub type SealedSessionRefreshResult {
+  SealedSessionRefreshResult(
+    session: SessionData,
+    sealed_session: String,
+  )
+}
+
 pub type JwtClaims {
   JwtClaims(
     sub: String,

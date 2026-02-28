@@ -152,4 +152,37 @@ pub fn user_management_exposes_session_helpers_test() {
     client.user_management.get_logout_url_from_session_cookie(
       logout_from_cookie_input,
     )
+
+  let sealed_session_input =
+    types.LoadSealedSession(
+      session_data: "sealed_session_data",
+      cookie_password: "super-secret",
+      now_unix_seconds: 1_800_000_000,
+    )
+  let _ = client.user_management.load_sealed_session(sealed_session_input)
+  let _ =
+    client.user_management.authenticate_sealed_session(
+      sealed_session_input,
+    )
+
+  let refresh_sealed_session_input =
+    types.RefreshSealedSession(
+      session_data: "sealed_session_data",
+      cookie_password: "super-secret",
+      now_unix_seconds: 1_800_000_000,
+    )
+  let _ =
+    client.user_management.refresh_sealed_session(refresh_sealed_session_input)
+
+  let logout_from_sealed_input =
+    types.GetLogoutUrlFromSealedSession(
+      session_data: "sealed_session_data",
+      cookie_password: "super-secret",
+      now_unix_seconds: 1_800_000_000,
+      return_to: option.Some("https://example.com/signed-out"),
+    )
+  let _ =
+    client.user_management.get_logout_url_from_sealed_session(
+      logout_from_sealed_input,
+    )
 }

@@ -5,7 +5,7 @@ import gleam/result
 import gleam/string
 import gleam/time/timestamp
 import gleam/uri
-import workos/config.{type Config}
+import workos/config.{Config, type Config}
 import workos/cookie
 import workos/http as workos_http
 import workos/jwt
@@ -14,12 +14,19 @@ import workos/types.{
   AuthenticationError,
   AuthorizationError,
   GetLogoutUrl,
+  LoadSealedSession,
+  SealedSessionRefreshResult,
   SessionData,
   type JwtClaims,
+  type GetLogoutUrlFromSealedSession,
   type GetLogoutUrl,
   type GetLogoutUrlFromSessionCookie,
+  type LoadSealedSession,
+  type RefreshSealedSession,
+  type SealedSessionRefreshResult,
   type SessionData,
   type WorkosError,
+  SessionError,
 }
 
 pub fn authorization_url(
@@ -139,6 +146,74 @@ pub fn get_logout_url_from_session_cookie(
   )
 }
 
+pub fn load_sealed_session(
+  config: Config,
+  input: LoadSealedSession,
+) -> Result(SessionData, WorkosError) {
+  let session_config = with_cookie_password(config, input.cookie_password)
+  cookie.decode_session_cookie_value(
+    session_config,
+    input.session_data,
+    input.now_unix_seconds,
+  )
+}
+
+pub fn authenticate_sealed_session(
+  config: Config,
+  input: LoadSealedSession,
+) -> Result(JwtClaims, WorkosError) {
+  use session <- result.try(load_sealed_session(config, input))
+  let verify_config = with_cookie_password(config, input.cookie_password)
+  jwt.verify_access_token(verify_config, session.access_token, input.now_unix_seconds)
+}
+
+pub fn refresh_sealed_session(
+  config: Config,
+  input: RefreshSealedSession,
+) -> Result(SealedSessionRefreshResult, WorkosError) {
+  let session_config = with_cookie_password(config, input.cookie_password)
+  use current_session <- result.try(
+    cookie.decode_session_cookie_value(
+      session_config,
+      input.session_data,
+      input.now_unix_seconds,
+    ),
+  )
+  use refresh_token <- result.try(case current_session.refresh_token {
+    option.Some(token) -> Ok(token)
+    option.None ->
+      Error(SessionError("Session does not contain a refresh token"))
+  })
+  use refreshed <- result.try(
+    exchange_refresh_token_for_session(
+      session_config,
+      refresh_token,
+      input.now_unix_seconds,
+    ),
+  )
+  let sealed_session = cookie.encode_session_cookie_value(session_config, refreshed)
+  Ok(SealedSessionRefreshResult(session: refreshed, sealed_session: sealed_session))
+}
+
+pub fn get_logout_url_from_sealed_session(
+  config: Config,
+  input: GetLogoutUrlFromSealedSession,
+) -> Result(String, WorkosError) {
+  let load_input =
+    LoadSealedSession(
+      session_data: input.session_data,
+      cookie_password: input.cookie_password,
+      now_unix_seconds: input.now_unix_seconds,
+    )
+  use claims <- result.try(authenticate_sealed_session(config, load_input))
+  Ok(
+    get_logout_url(
+      config,
+      GetLogoutUrl(session_id: claims.sid, return_to: input.return_to),
+    ),
+  )
+}
+
 pub fn session_from_cookies(
   config: Config,
   cookies: List(#(String, String)),
@@ -146,6 +221,10 @@ pub fn session_from_cookies(
 ) -> Result(SessionData, WorkosError) {
   use signed_cookie <- result.try(cookie.read_cookie(cookies, config.cookie_name))
   cookie.decode_session_cookie_value(config, signed_cookie, now_unix_seconds)
+}
+
+fn with_cookie_password(config: Config, cookie_password: String) -> Config {
+  Config(..config, cookie_secret: cookie_password)
 }
 
 pub fn set_session_cookie(

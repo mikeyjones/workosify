@@ -80,6 +80,78 @@ pub fn session_cookie_expiry_test() {
   }
 }
 
+pub fn load_sealed_session_returns_session_data_test() {
+  let assert Ok(config) =
+    config.new(
+      client_id: "client_123",
+      api_key: "sk_test_123",
+      redirect_uri: "http://localhost:8000/callback",
+      cookie_secret: "ignored-by-helper",
+    )
+
+  let source =
+    types.SessionData(
+      access_token: "access-token",
+      refresh_token: option.Some("refresh-token"),
+      expires_at: 1_900_000_000,
+      user: option.None,
+      organization: option.None,
+    )
+
+  let cookie_config = config.Config(..config, cookie_secret: "super-secret")
+  let sealed = cookie.encode_session_cookie_value(cookie_config, source)
+
+  let assert Ok(decoded) =
+    session.load_sealed_session(
+      config,
+      types.LoadSealedSession(
+        session_data: sealed,
+        cookie_password: "super-secret",
+        now_unix_seconds: 1_800_000_000,
+      ),
+    )
+
+  assert decoded.access_token == source.access_token
+  assert decoded.refresh_token == source.refresh_token
+}
+
+pub fn refresh_sealed_session_requires_refresh_token_test() {
+  let assert Ok(config) =
+    config.new(
+      client_id: "client_123",
+      api_key: "sk_test_123",
+      redirect_uri: "http://localhost:8000/callback",
+      cookie_secret: "ignored-by-helper",
+    )
+
+  let source =
+    types.SessionData(
+      access_token: "access-token",
+      refresh_token: option.None,
+      expires_at: 1_900_000_000,
+      user: option.None,
+      organization: option.None,
+    )
+
+  let cookie_config = config.Config(..config, cookie_secret: "super-secret")
+  let sealed = cookie.encode_session_cookie_value(cookie_config, source)
+
+  let result =
+    session.refresh_sealed_session(
+      config,
+      types.RefreshSealedSession(
+        session_data: sealed,
+        cookie_password: "super-secret",
+        now_unix_seconds: 1_800_000_000,
+      ),
+    )
+
+  case result {
+    Error(types.SessionError(_)) -> Nil
+    _ -> panic as "Expected missing refresh token session error"
+  }
+}
+
 pub fn authorization_url_contains_core_params_test() {
   let assert Ok(config) =
     config.new(

@@ -27,10 +27,14 @@ import workos/types.{
   type FeatureFlagList,
   type ExchangeCodeForSession,
   type ExchangeRefreshTokenForSession,
+  type GetLogoutUrlFromSealedSession,
   type GetLogoutUrl,
   type GetLogoutUrlFromSessionCookie,
+  type LoadSealedSession,
   type ManagedOrganization,
   type ManagedOrganizationList,
+  type SealedSessionRefreshResult,
+  type RefreshSealedSession,
   type CreateUser,
   type JwtClaims,
   type ListUsers,
@@ -90,6 +94,19 @@ pub type UserManagement {
     now_unix_seconds: fn() -> Int,
     get_logout_url: fn(GetLogoutUrl) -> String,
     get_logout_url_from_session_cookie: fn(GetLogoutUrlFromSessionCookie) -> Result(
+      String,
+      WorkosError,
+    ),
+    load_sealed_session: fn(LoadSealedSession) -> Result(SessionData, WorkosError),
+    authenticate_sealed_session: fn(LoadSealedSession) -> Result(
+      JwtClaims,
+      WorkosError,
+    ),
+    refresh_sealed_session: fn(RefreshSealedSession) -> Result(
+      SealedSessionRefreshResult,
+      WorkosError,
+    ),
+    get_logout_url_from_sealed_session: fn(GetLogoutUrlFromSealedSession) -> Result(
       String,
       WorkosError,
     ),
@@ -263,6 +280,18 @@ fn user_management(cfg: config.Config) -> UserManagement {
     },
     get_logout_url_from_session_cookie: fn(input: GetLogoutUrlFromSessionCookie) {
       session.get_logout_url_from_session_cookie(cfg, input)
+    },
+    load_sealed_session: fn(input: LoadSealedSession) {
+      session.load_sealed_session(cfg, input)
+    },
+    authenticate_sealed_session: fn(input: LoadSealedSession) {
+      session.authenticate_sealed_session(cfg, input)
+    },
+    refresh_sealed_session: fn(input: RefreshSealedSession) {
+      session.refresh_sealed_session(cfg, input)
+    },
+    get_logout_url_from_sealed_session: fn(input: GetLogoutUrlFromSealedSession) {
+      session.get_logout_url_from_sealed_session(cfg, input)
     },
     create_user: fn(input: CreateUser) {
       user.create(cfg, input)

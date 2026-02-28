@@ -61,6 +61,16 @@ pub fn main() -> Nil {
       ),
     )
   let _ = logout_url
+
+  // Example: session helpers API
+  let load_input =
+    types.LoadSealedSession(
+      session_data: "sealed_session_cookie_data",
+      cookie_password: "super-secret",
+      now_unix_seconds: auth_client.user_management.now_unix_seconds(),
+    )
+  let _loaded_session =
+    auth_client.user_management.load_sealed_session(load_input)
 }
 ```
 
