@@ -20,12 +20,29 @@ pub fn list_for_user(
   config: Config,
   user_id: String,
 ) -> Result(List(OrganizationMembership), WorkosError) {
+  list_with_query(config, "user_id", user_id)
+}
+
+pub fn list_for_organization(
+  config: Config,
+  organization_id: String,
+) -> Result(List(OrganizationMembership), WorkosError) {
+  list_with_query(config, "organization_id", organization_id)
+}
+
+fn list_with_query(
+  config: Config,
+  key: String,
+  value: String,
+) -> Result(List(OrganizationMembership), WorkosError) {
   use req <- result.try(
     request.to(
       config.api_base_url
       <> organization_memberships_path
-      <> "?user_id="
-      <> uri.percent_encode(user_id),
+      <> "?"
+      <> key
+      <> "="
+      <> uri.percent_encode(value),
     )
     |> result.map_error(fn(_) {
       HttpError("Invalid WorkOS organization memberships endpoint URL")
@@ -59,6 +76,60 @@ pub fn list_for_user(
   decode.run(dynamic, organization_memberships_response_decoder())
   |> result.map_error(fn(_) {
     DecodeError("Unexpected WorkOS organization memberships payload")
+  })
+}
+
+pub fn create(
+  config: Config,
+  user_id: String,
+  organization_id: String,
+  role_slug: option.Option(String),
+) -> Result(OrganizationMembership, WorkosError) {
+  use req <- result.try(
+    request.to(config.api_base_url <> organization_memberships_path)
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS organization memberships endpoint URL")
+    }),
+  )
+
+  let body =
+    [
+      #("user_id", json.string(user_id)),
+      #("organization_id", json.string(organization_id)),
+    ]
+    |> append_optional_string_field("role_slug", role_slug)
+    |> json.object
+    |> json.to_string
+
+  let req =
+    req
+    |> request.set_method(http.Post)
+    |> request.set_header("authorization", "Bearer " <> config.api_key)
+    |> request.set_header("accept", "application/json")
+    |> request.set_header("content-type", "application/json")
+    |> request.set_body(body)
+
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
+
+  use _ <- result.try(ensure_success_response(
+    operation: "create organization membership",
+    status: response.status,
+    body: response.body,
+  ))
+
+  use dynamic <- result.try(
+    json.parse(response.body, decode.dynamic)
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
+  )
+
+  decode.run(dynamic, organization_membership_decoder())
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS organization membership payload")
   })
 }
 
@@ -200,6 +271,17 @@ fn organization_membership_decoder() -> decode.Decoder(OrganizationMembership) {
 fn role_decoder() -> decode.Decoder(String) {
   use slug <- decode.field("slug", decode.string)
   decode.success(slug)
+}
+
+fn append_optional_string_field(
+  fields: List(#(String, json.Json)),
+  key: String,
+  value: option.Option(String),
+) -> List(#(String, json.Json)) {
+  case value {
+    option.Some(value) -> [#(key, json.string(value)), ..fields]
+    option.None -> fields
+  }
 }
 
 fn ensure_success_response(
