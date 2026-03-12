@@ -112,9 +112,10 @@ pub fn validate(config: Config) -> Result(Config, ConfigError) {
   use _ <- result.try(non_empty("cookie_path", config.cookie_path))
   use _ <- result.try(non_empty("jwt_issuer", config.jwt_issuer))
   use _ <- result.try(non_empty("jwt_audience", config.jwt_audience))
-  use _ <- result.try(
-    positive("cookie_max_age_seconds", config.cookie_max_age_seconds),
-  )
+  use _ <- result.try(positive(
+    "cookie_max_age_seconds",
+    config.cookie_max_age_seconds,
+  ))
   Ok(config)
 }
 

@@ -1,5 +1,5 @@
 import gleam/dict
-import gleam/dynamic/decode as decode
+import gleam/dynamic/decode
 import gleam/http
 import gleam/http/request
 import gleam/httpc
@@ -15,16 +15,18 @@ import workosify/types.{
   type BatchWriteFgaResources, type CheckFgaInput, type CheckFgaWarrant,
   type CreateFgaResource, type FgaCheckResult, type FgaQueryResult,
   type FgaQueryResultList, type FgaResource, type FgaResourceList,
-  type FgaSubject, type FgaWarrant, type FgaWarrantList,
-  type QueryFgaInput, type UpdateFgaResource, type WorkosError,
-  type WriteFgaWarrant, DecodeError, FgaCheckResult, FgaQueryResult,
-  FgaQueryResultList, FgaResource, FgaResourceList, FgaSubject, FgaWarrant,
-  FgaWarrantList, HttpError,
+  type FgaSubject, type FgaWarrant, type FgaWarrantList, type QueryFgaInput,
+  type UpdateFgaResource, type WorkosError, type WriteFgaWarrant, DecodeError,
+  FgaCheckResult, FgaQueryResult, FgaQueryResultList, FgaResource,
+  FgaResourceList, FgaSubject, FgaWarrant, FgaWarrantList, HttpError,
 }
 
 const resources_path = "/fga/v1/resources"
+
 const warrants_path = "/fga/v1/warrants"
+
 const check_path = "/fga/v1/check"
+
 const query_path = "/fga/v1/query"
 
 pub fn create_resource(
@@ -33,9 +35,14 @@ pub fn create_resource(
 ) -> Result(FgaResource, WorkosError) {
   use req <- result.try(
     request.to(config.api_base_url <> resources_path)
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA resources endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA resources endpoint URL")
+    }),
   )
-  let body = serialize_resource_with_meta(input.resource) |> json.object |> json.to_string
+  let body =
+    serialize_resource_with_meta(input.resource)
+    |> json.object
+    |> json.to_string
   let req =
     req
     |> request.set_method(http.Post)
@@ -43,7 +50,10 @@ pub fn create_resource(
     |> request.set_header("accept", "application/json")
     |> request.set_header("content-type", "application/json")
     |> request.set_body(body)
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   use _ <- result.try(ensure_success_response(
     operation: "create FGA resource",
     status: response.status,
@@ -60,20 +70,25 @@ pub fn get_resource(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> resources_path
-        <> "/"
-        <> uri.percent_encode(resource_type)
-        <> "/"
-        <> uri.percent_encode(resource_id),
+      <> resources_path
+      <> "/"
+      <> uri.percent_encode(resource_type)
+      <> "/"
+      <> uri.percent_encode(resource_id),
     )
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA resource endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA resource endpoint URL")
+    }),
   )
   let req =
     req
     |> request.set_method(http.Get)
     |> request.set_header("authorization", "Bearer " <> config.api_key)
     |> request.set_header("accept", "application/json")
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   use _ <- result.try(ensure_success_response(
     operation: "get FGA resource",
     status: response.status,
@@ -92,17 +107,22 @@ pub fn list_resources(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> resources_path
-        <> list_resources_query(resource_type, search, limit, after),
+      <> resources_path
+      <> list_resources_query(resource_type, search, limit, after),
     )
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA resources endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA resources endpoint URL")
+    }),
   )
   let req =
     req
     |> request.set_method(http.Get)
     |> request.set_header("authorization", "Bearer " <> config.api_key)
     |> request.set_header("accept", "application/json")
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   use _ <- result.try(ensure_success_response(
     operation: "list FGA resources",
     status: response.status,
@@ -118,13 +138,15 @@ pub fn update_resource(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> resources_path
-        <> "/"
-        <> uri.percent_encode(input.resource.resource_type)
-        <> "/"
-        <> uri.percent_encode(input.resource.resource_id),
+      <> resources_path
+      <> "/"
+      <> uri.percent_encode(input.resource.resource_type)
+      <> "/"
+      <> uri.percent_encode(input.resource.resource_id),
     )
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA resource endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA resource endpoint URL")
+    }),
   )
   let body = json.object([#("meta", input.meta)]) |> json.to_string
   let req =
@@ -134,7 +156,10 @@ pub fn update_resource(
     |> request.set_header("accept", "application/json")
     |> request.set_header("content-type", "application/json")
     |> request.set_body(body)
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   use _ <- result.try(ensure_success_response(
     operation: "update FGA resource",
     status: response.status,
@@ -151,20 +176,25 @@ pub fn delete_resource(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> resources_path
-        <> "/"
-        <> uri.percent_encode(resource_type)
-        <> "/"
-        <> uri.percent_encode(resource_id),
+      <> resources_path
+      <> "/"
+      <> uri.percent_encode(resource_type)
+      <> "/"
+      <> uri.percent_encode(resource_id),
     )
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA resource endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA resource endpoint URL")
+    }),
   )
   let req =
     req
     |> request.set_method(http.Delete)
     |> request.set_header("authorization", "Bearer " <> config.api_key)
     |> request.set_header("accept", "application/json")
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   ensure_success_response(
     operation: "delete FGA resource",
     status: response.status,
@@ -178,14 +208,19 @@ pub fn batch_write_resources(
 ) -> Result(List(FgaResource), WorkosError) {
   use req <- result.try(
     request.to(config.api_base_url <> resources_path <> "/batch")
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA resource batch endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA resource batch endpoint URL")
+    }),
   )
   let body =
     json.object([
       #("op", json.string(input.op)),
-      #("resources", json.array(input.resources, fn(resource) {
-        json.object(serialize_resource_with_meta(resource))
-      })),
+      #(
+        "resources",
+        json.array(input.resources, fn(resource) {
+          json.object(serialize_resource_with_meta(resource))
+        }),
+      ),
     ])
     |> json.to_string
   let req =
@@ -195,7 +230,10 @@ pub fn batch_write_resources(
     |> request.set_header("accept", "application/json")
     |> request.set_header("content-type", "application/json")
     |> request.set_body(body)
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   use _ <- result.try(ensure_success_response(
     operation: "batch write FGA resources",
     status: response.status,
@@ -210,7 +248,9 @@ pub fn write_warrant(
 ) -> Result(String, WorkosError) {
   use req <- result.try(
     request.to(config.api_base_url <> warrants_path)
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA warrants endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA warrants endpoint URL")
+    }),
   )
   let body = json.object(serialize_warrant_input(input)) |> json.to_string
   let req =
@@ -220,7 +260,10 @@ pub fn write_warrant(
     |> request.set_header("accept", "application/json")
     |> request.set_header("content-type", "application/json")
     |> request.set_body(body)
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   use _ <- result.try(ensure_success_response(
     operation: "write FGA warrant",
     status: response.status,
@@ -235,7 +278,9 @@ pub fn batch_write_warrants(
 ) -> Result(String, WorkosError) {
   use req <- result.try(
     request.to(config.api_base_url <> warrants_path)
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA warrants endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA warrants endpoint URL")
+    }),
   )
   let body =
     json.array(inputs, fn(input) { json.object(serialize_warrant_input(input)) })
@@ -247,7 +292,10 @@ pub fn batch_write_warrants(
     |> request.set_header("accept", "application/json")
     |> request.set_header("content-type", "application/json")
     |> request.set_body(body)
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   use _ <- result.try(ensure_success_response(
     operation: "batch write FGA warrants",
     status: response.status,
@@ -270,26 +318,31 @@ pub fn list_warrants(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> warrants_path
-        <> list_warrants_query(
-          resource_type: resource_type,
-          resource_id: resource_id,
-          relation: relation,
-          subject_type: subject_type,
-          subject_id: subject_id,
-          subject_relation: subject_relation,
-          limit: limit,
-          after: after,
-        ),
+      <> warrants_path
+      <> list_warrants_query(
+        resource_type: resource_type,
+        resource_id: resource_id,
+        relation: relation,
+        subject_type: subject_type,
+        subject_id: subject_id,
+        subject_relation: subject_relation,
+        limit: limit,
+        after: after,
+      ),
     )
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA warrants endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA warrants endpoint URL")
+    }),
   )
   let req =
     req
     |> request.set_method(http.Get)
     |> request.set_header("authorization", "Bearer " <> config.api_key)
     |> request.set_header("accept", "application/json")
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   use _ <- result.try(ensure_success_response(
     operation: "list FGA warrants",
     status: response.status,
@@ -304,7 +357,9 @@ pub fn check(
 ) -> Result(FgaCheckResult, WorkosError) {
   use req <- result.try(
     request.to(config.api_base_url <> check_path)
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA check endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA check endpoint URL")
+    }),
   )
   let body = json.object(serialize_check_input(input)) |> json.to_string
   let req =
@@ -314,7 +369,10 @@ pub fn check(
     |> request.set_header("accept", "application/json")
     |> request.set_header("content-type", "application/json")
     |> request.set_body(body)
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   use _ <- result.try(ensure_success_response(
     operation: "FGA check",
     status: response.status,
@@ -330,16 +388,20 @@ pub fn check_batch(
 ) -> Result(List(FgaCheckResult), WorkosError) {
   use req <- result.try(
     request.to(config.api_base_url <> check_path)
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA check endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA check endpoint URL")
+    }),
   )
   let body =
     json.object([
       #("op", json.string("batch")),
       #(
         "checks",
-        json.array(checks, fn(check) { json.object(serialize_check_warrant(check)) }),
+        json.array(checks, fn(check) {
+          json.object(serialize_check_warrant(check))
+        }),
       ),
-      ..optional_bool_field("debug", debug),
+      ..optional_bool_field("debug", debug)
     ])
     |> json.to_string
   let req =
@@ -349,7 +411,10 @@ pub fn check_batch(
     |> request.set_header("accept", "application/json")
     |> request.set_header("content-type", "application/json")
     |> request.set_body(body)
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   use _ <- result.try(ensure_success_response(
     operation: "FGA check batch",
     status: response.status,
@@ -364,14 +429,19 @@ pub fn query(
 ) -> Result(FgaQueryResultList, WorkosError) {
   use req <- result.try(
     request.to(config.api_base_url <> query_path <> query_input_query(input))
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS FGA query endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS FGA query endpoint URL")
+    }),
   )
   let req =
     req
     |> request.set_method(http.Get)
     |> request.set_header("authorization", "Bearer " <> config.api_key)
     |> request.set_header("accept", "application/json")
-  use response <- result.try(httpc.send(req) |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }))
+  use response <- result.try(
+    httpc.send(req)
+    |> result.map_error(fn(_) { HttpError("Failed to reach WorkOS API") }),
+  )
   use _ <- result.try(ensure_success_response(
     operation: "FGA query",
     status: response.status,
@@ -381,61 +451,125 @@ pub fn query(
 }
 
 pub fn parse_fga_resource_json(body: String) -> Result(FgaResource, WorkosError) {
-  use dynamic <- result.try(json.parse(body, decode.dynamic) |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }))
+  use dynamic <- result.try(
+    json.parse(body, decode.dynamic)
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
+  )
   decode.run(dynamic, fga_resource_decoder())
-  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS FGA resource payload") })
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS FGA resource payload")
+  })
 }
 
-pub fn parse_fga_resource_list_json(body: String) -> Result(FgaResourceList, WorkosError) {
-  use dynamic <- result.try(json.parse(body, decode.dynamic) |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }))
+pub fn parse_fga_resource_list_json(
+  body: String,
+) -> Result(FgaResourceList, WorkosError) {
+  use dynamic <- result.try(
+    json.parse(body, decode.dynamic)
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
+  )
   decode.run(dynamic, fga_resource_list_decoder())
-  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS FGA resource list payload") })
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS FGA resource list payload")
+  })
 }
 
-pub fn parse_fga_warrant_list_json(body: String) -> Result(FgaWarrantList, WorkosError) {
-  use dynamic <- result.try(json.parse(body, decode.dynamic) |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }))
+pub fn parse_fga_warrant_list_json(
+  body: String,
+) -> Result(FgaWarrantList, WorkosError) {
+  use dynamic <- result.try(
+    json.parse(body, decode.dynamic)
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
+  )
   decode.run(dynamic, fga_warrant_list_decoder())
-  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS FGA warrant list payload") })
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS FGA warrant list payload")
+  })
 }
 
 pub fn parse_fga_check_json(body: String) -> Result(FgaCheckResult, WorkosError) {
-  use dynamic <- result.try(json.parse(body, decode.dynamic) |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }))
+  use dynamic <- result.try(
+    json.parse(body, decode.dynamic)
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
+  )
   decode.run(dynamic, fga_check_result_decoder())
-  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS FGA check payload") })
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS FGA check payload")
+  })
 }
 
-pub fn parse_fga_check_list_json(body: String) -> Result(List(FgaCheckResult), WorkosError) {
-  use dynamic <- result.try(json.parse(body, decode.dynamic) |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }))
+pub fn parse_fga_check_list_json(
+  body: String,
+) -> Result(List(FgaCheckResult), WorkosError) {
+  use dynamic <- result.try(
+    json.parse(body, decode.dynamic)
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
+  )
   decode.run(dynamic, decode.list(fga_check_result_decoder()))
-  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS FGA check list payload") })
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS FGA check list payload")
+  })
 }
 
 pub fn parse_fga_query_result_list_json(
   body: String,
 ) -> Result(FgaQueryResultList, WorkosError) {
-  use dynamic <- result.try(json.parse(body, decode.dynamic) |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }))
+  use dynamic <- result.try(
+    json.parse(body, decode.dynamic)
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
+  )
   decode.run(dynamic, fga_query_result_list_decoder())
-  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS FGA query payload") })
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS FGA query payload")
+  })
 }
 
-fn parse_fga_resource_data_list_json(body: String) -> Result(List(FgaResource), WorkosError) {
-  use dynamic <- result.try(json.parse(body, decode.dynamic) |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }))
+fn parse_fga_resource_data_list_json(
+  body: String,
+) -> Result(List(FgaResource), WorkosError) {
+  use dynamic <- result.try(
+    json.parse(body, decode.dynamic)
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
+  )
   let decoder = {
     use data <- decode.field("data", decode.list(fga_resource_decoder()))
     decode.success(data)
   }
   decode.run(dynamic, decoder)
-  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS FGA resource batch payload") })
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS FGA resource batch payload")
+  })
 }
 
 fn parse_warrant_token_json(body: String) -> Result(String, WorkosError) {
-  use dynamic <- result.try(json.parse(body, decode.dynamic) |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }))
+  use dynamic <- result.try(
+    json.parse(body, decode.dynamic)
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
+  )
   let decoder = {
     use warrant_token <- decode.field("warrant_token", decode.string)
     decode.success(warrant_token)
   }
   decode.run(dynamic, decoder)
-  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS FGA warrant token payload") })
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS FGA warrant token payload")
+  })
 }
 
 fn fga_resource_list_decoder() -> decode.Decoder(FgaResourceList) {
@@ -455,18 +589,37 @@ fn fga_resource_list_decoder() -> decode.Decoder(FgaResourceList) {
 fn fga_resource_decoder() -> decode.Decoder(FgaResource) {
   use resource_type <- decode.field("resource_type", decode.string)
   use resource_id <- decode.field("resource_id", decode.string)
-  use meta <- decode.optional_field("meta", option.None, decode.optional(decode.dict(decode.string, decode.string)))
-  let meta = option.map(meta, fn(m) {
-    json.object(dict.to_list(m) |> list.map(fn(pair) { #(pair.0, json.string(pair.1)) }))
-  })
-  decode.success(FgaResource(resource_type: resource_type, resource_id: resource_id, meta: meta))
+  use meta <- decode.optional_field(
+    "meta",
+    option.None,
+    decode.optional(decode.dict(decode.string, decode.string)),
+  )
+  let meta =
+    option.map(meta, fn(m) {
+      json.object(
+        dict.to_list(m) |> list.map(fn(pair) { #(pair.0, json.string(pair.1)) }),
+      )
+    })
+  decode.success(FgaResource(
+    resource_type: resource_type,
+    resource_id: resource_id,
+    meta: meta,
+  ))
 }
 
 fn fga_subject_decoder() -> decode.Decoder(FgaSubject) {
   use resource_type <- decode.field("resource_type", decode.string)
   use resource_id <- decode.field("resource_id", decode.string)
-  use relation <- decode.optional_field("relation", option.None, decode.optional(decode.string))
-  decode.success(FgaSubject(resource_type: resource_type, resource_id: resource_id, relation: relation))
+  use relation <- decode.optional_field(
+    "relation",
+    option.None,
+    decode.optional(decode.string),
+  )
+  decode.success(FgaSubject(
+    resource_type: resource_type,
+    resource_id: resource_id,
+    relation: relation,
+  ))
 }
 
 fn fga_warrant_decoder() -> decode.Decoder(FgaWarrant) {
@@ -474,7 +627,11 @@ fn fga_warrant_decoder() -> decode.Decoder(FgaWarrant) {
   use resource_id <- decode.field("resource_id", decode.string)
   use relation <- decode.field("relation", decode.string)
   use subject <- decode.field("subject", fga_subject_decoder())
-  use policy <- decode.optional_field("policy", option.None, decode.optional(decode.string))
+  use policy <- decode.optional_field(
+    "policy",
+    option.None,
+    decode.optional(decode.string),
+  )
   decode.success(FgaWarrant(
     resource_type: resource_type,
     resource_id: resource_id,
@@ -502,7 +659,11 @@ fn fga_check_result_decoder() -> decode.Decoder(FgaCheckResult) {
   use result <- decode.field("result", decode.string)
   use is_implicit <- decode.field("is_implicit", decode.bool)
   use warrant_token <- decode.field("warrant_token", decode.string)
-  decode.success(FgaCheckResult(result: result, is_implicit: is_implicit, warrant_token: warrant_token))
+  decode.success(FgaCheckResult(
+    result: result,
+    is_implicit: is_implicit,
+    warrant_token: warrant_token,
+  ))
 }
 
 fn fga_query_result_decoder() -> decode.Decoder(FgaQueryResult) {
@@ -511,10 +672,17 @@ fn fga_query_result_decoder() -> decode.Decoder(FgaQueryResult) {
   use relation <- decode.field("relation", decode.string)
   use warrant <- decode.field("warrant", fga_warrant_decoder())
   use is_implicit <- decode.field("is_implicit", decode.bool)
-  use meta <- decode.optional_field("meta", option.None, decode.optional(decode.dict(decode.string, decode.string)))
-  let meta = option.map(meta, fn(m) {
-    json.object(dict.to_list(m) |> list.map(fn(pair) { #(pair.0, json.string(pair.1)) }))
-  })
+  use meta <- decode.optional_field(
+    "meta",
+    option.None,
+    decode.optional(decode.dict(decode.string, decode.string)),
+  )
+  let meta =
+    option.map(meta, fn(m) {
+      json.object(
+        dict.to_list(m) |> list.map(fn(pair) { #(pair.0, json.string(pair.1)) }),
+      )
+    })
   decode.success(FgaQueryResult(
     resource_type: resource_type,
     resource_id: resource_id,
@@ -539,19 +707,37 @@ fn fga_query_result_list_decoder() -> decode.Decoder(FgaQueryResultList) {
   decode.success(FgaQueryResultList(data: data, before: before, after: after))
 }
 
-fn list_metadata_decoder() -> decode.Decoder(#(option.Option(String), option.Option(String))) {
-  use before <- decode.optional_field("before", option.None, decode.optional(decode.string))
-  use after <- decode.optional_field("after", option.None, decode.optional(decode.string))
+fn list_metadata_decoder() -> decode.Decoder(
+  #(option.Option(String), option.Option(String)),
+) {
+  use before <- decode.optional_field(
+    "before",
+    option.None,
+    decode.optional(decode.string),
+  )
+  use after <- decode.optional_field(
+    "after",
+    option.None,
+    decode.optional(decode.string),
+  )
   decode.success(#(before, after))
 }
 
 fn serialize_subject(subject: FgaSubject) -> List(#(String, json.Json)) {
-  [#("resource_type", json.string(subject.resource_type)), #("resource_id", json.string(subject.resource_id))]
+  [
+    #("resource_type", json.string(subject.resource_type)),
+    #("resource_id", json.string(subject.resource_id)),
+  ]
   |> append_optional_string_field("relation", subject.relation)
 }
 
-fn serialize_resource_with_meta(resource: FgaResource) -> List(#(String, json.Json)) {
-  [#("resource_type", json.string(resource.resource_type)), #("resource_id", json.string(resource.resource_id))]
+fn serialize_resource_with_meta(
+  resource: FgaResource,
+) -> List(#(String, json.Json)) {
+  [
+    #("resource_type", json.string(resource.resource_type)),
+    #("resource_id", json.string(resource.resource_id)),
+  ]
   |> append_optional_json_field("meta", resource.meta)
 }
 
@@ -580,7 +766,9 @@ fn serialize_check_input(input: CheckFgaInput) -> List(#(String, json.Json)) {
   [
     #(
       "checks",
-      json.array(input.checks, fn(check) { json.object(serialize_check_warrant(check)) }),
+      json.array(input.checks, fn(check) {
+        json.object(serialize_check_warrant(check))
+      }),
     ),
   ]
   |> append_optional_string_field("op", input.op)
@@ -644,11 +832,13 @@ fn query_string(params: List(#(String, String))) -> String {
     [] -> ""
     _ ->
       "?"
-        <> string.join(
-          params
-          |> list.map(fn(param) { uri.percent_encode(param.0) <> "=" <> uri.percent_encode(param.1) }),
-          with: "&",
-        )
+      <> string.join(
+        params
+          |> list.map(fn(param) {
+            uri.percent_encode(param.0) <> "=" <> uri.percent_encode(param.1)
+          }),
+        with: "&",
+      )
   }
 }
 
@@ -763,13 +953,21 @@ fn decode_error_detail(body: String) -> String {
 }
 
 fn error_response_decoder() -> decode.Decoder(String) {
-  use error <- decode.optional_field("error", option.None, decode.optional(decode.string))
+  use error <- decode.optional_field(
+    "error",
+    option.None,
+    decode.optional(decode.string),
+  )
   use description <- decode.optional_field(
     "error_description",
     option.None,
     decode.optional(decode.string),
   )
-  use message <- decode.optional_field("message", option.None, decode.optional(decode.string))
+  use message <- decode.optional_field(
+    "message",
+    option.None,
+    decode.optional(decode.string),
+  )
   let parts = []
   let parts = case error {
     option.Some(value) -> ["error=" <> value, ..parts]

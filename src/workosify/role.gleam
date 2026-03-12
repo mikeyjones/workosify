@@ -1,4 +1,4 @@
-import gleam/dynamic/decode as decode
+import gleam/dynamic/decode
 import gleam/http
 import gleam/http/request
 import gleam/httpc
@@ -15,12 +15,15 @@ import workosify/types.{
 }
 
 const environment_roles_path = "/authorization/roles"
+
 const organizations_path = "/authorization/organizations"
 
 pub fn list_environment(config: Config) -> Result(RoleList, WorkosError) {
   use req <- result.try(
     request.to(config.api_base_url <> environment_roles_path)
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS environment roles endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS environment roles endpoint URL")
+    }),
   )
 
   let req =
@@ -48,8 +51,15 @@ pub fn get_environment_by_slug(
   role_slug: String,
 ) -> Result(Role, WorkosError) {
   use req <- result.try(
-    request.to(config.api_base_url <> environment_roles_path <> "/" <> uri.percent_encode(role_slug))
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS environment role endpoint URL") }),
+    request.to(
+      config.api_base_url
+      <> environment_roles_path
+      <> "/"
+      <> uri.percent_encode(role_slug),
+    )
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS environment role endpoint URL")
+    }),
   )
 
   let req =
@@ -78,7 +88,9 @@ pub fn create_environment(
 ) -> Result(Role, WorkosError) {
   use req <- result.try(
     request.to(config.api_base_url <> environment_roles_path)
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS environment roles endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS environment roles endpoint URL")
+    }),
   )
 
   let body =
@@ -115,8 +127,15 @@ pub fn update_environment(
   input: UpdateRole,
 ) -> Result(Role, WorkosError) {
   use req <- result.try(
-    request.to(config.api_base_url <> environment_roles_path <> "/" <> uri.percent_encode(role_slug))
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS environment role endpoint URL") }),
+    request.to(
+      config.api_base_url
+      <> environment_roles_path
+      <> "/"
+      <> uri.percent_encode(role_slug),
+    )
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS environment role endpoint URL")
+    }),
   )
 
   let body =
@@ -156,10 +175,10 @@ pub fn set_environment_permissions(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> environment_roles_path
-        <> "/"
-        <> uri.percent_encode(role_slug)
-        <> "/permissions",
+      <> environment_roles_path
+      <> "/"
+      <> uri.percent_encode(role_slug)
+      <> "/permissions",
     )
     |> result.map_error(fn(_) {
       HttpError("Invalid WorkOS environment role permissions endpoint URL")
@@ -200,17 +219,18 @@ pub fn add_environment_permission(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> environment_roles_path
-        <> "/"
-        <> uri.percent_encode(role_slug)
-        <> "/permissions",
+      <> environment_roles_path
+      <> "/"
+      <> uri.percent_encode(role_slug)
+      <> "/permissions",
     )
     |> result.map_error(fn(_) {
       HttpError("Invalid WorkOS environment role permissions endpoint URL")
     }),
   )
 
-  let body = json.object([#("slug", json.string(permission_slug))]) |> json.to_string
+  let body =
+    json.object([#("slug", json.string(permission_slug))]) |> json.to_string
 
   let req =
     req
@@ -241,12 +261,14 @@ pub fn list_organization(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> organizations_path
-        <> "/"
-        <> uri.percent_encode(organization_id)
-        <> "/roles",
+      <> organizations_path
+      <> "/"
+      <> uri.percent_encode(organization_id)
+      <> "/roles",
     )
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS organization roles endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS organization roles endpoint URL")
+    }),
   )
 
   let req =
@@ -277,13 +299,15 @@ pub fn get_organization_by_slug(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> organizations_path
-        <> "/"
-        <> uri.percent_encode(organization_id)
-        <> "/roles/"
-        <> uri.percent_encode(role_slug),
+      <> organizations_path
+      <> "/"
+      <> uri.percent_encode(organization_id)
+      <> "/roles/"
+      <> uri.percent_encode(role_slug),
     )
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS organization role endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS organization role endpoint URL")
+    }),
   )
 
   let req =
@@ -314,12 +338,14 @@ pub fn create_organization(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> organizations_path
-        <> "/"
-        <> uri.percent_encode(organization_id)
-        <> "/roles",
+      <> organizations_path
+      <> "/"
+      <> uri.percent_encode(organization_id)
+      <> "/roles",
     )
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS organization roles endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS organization roles endpoint URL")
+    }),
   )
 
   let body =
@@ -359,13 +385,15 @@ pub fn update_organization(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> organizations_path
-        <> "/"
-        <> uri.percent_encode(organization_id)
-        <> "/roles/"
-        <> uri.percent_encode(role_slug),
+      <> organizations_path
+      <> "/"
+      <> uri.percent_encode(organization_id)
+      <> "/roles/"
+      <> uri.percent_encode(role_slug),
     )
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS organization role endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS organization role endpoint URL")
+    }),
   )
 
   let body =
@@ -405,13 +433,15 @@ pub fn delete_organization(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> organizations_path
-        <> "/"
-        <> uri.percent_encode(organization_id)
-        <> "/roles/"
-        <> uri.percent_encode(role_slug),
+      <> organizations_path
+      <> "/"
+      <> uri.percent_encode(organization_id)
+      <> "/roles/"
+      <> uri.percent_encode(role_slug),
     )
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS organization role endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS organization role endpoint URL")
+    }),
   )
 
   let req =
@@ -441,12 +471,12 @@ pub fn set_organization_permissions(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> organizations_path
-        <> "/"
-        <> uri.percent_encode(organization_id)
-        <> "/roles/"
-        <> uri.percent_encode(role_slug)
-        <> "/permissions",
+      <> organizations_path
+      <> "/"
+      <> uri.percent_encode(organization_id)
+      <> "/roles/"
+      <> uri.percent_encode(role_slug)
+      <> "/permissions",
     )
     |> result.map_error(fn(_) {
       HttpError("Invalid WorkOS organization role permissions endpoint URL")
@@ -488,19 +518,20 @@ pub fn add_organization_permission(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> organizations_path
-        <> "/"
-        <> uri.percent_encode(organization_id)
-        <> "/roles/"
-        <> uri.percent_encode(role_slug)
-        <> "/permissions",
+      <> organizations_path
+      <> "/"
+      <> uri.percent_encode(organization_id)
+      <> "/roles/"
+      <> uri.percent_encode(role_slug)
+      <> "/permissions",
     )
     |> result.map_error(fn(_) {
       HttpError("Invalid WorkOS organization role permissions endpoint URL")
     }),
   )
 
-  let body = json.object([#("slug", json.string(permission_slug))]) |> json.to_string
+  let body =
+    json.object([#("slug", json.string(permission_slug))]) |> json.to_string
 
   let req =
     req
@@ -533,13 +564,13 @@ pub fn remove_organization_permission(
   use req <- result.try(
     request.to(
       config.api_base_url
-        <> organizations_path
-        <> "/"
-        <> uri.percent_encode(organization_id)
-        <> "/roles/"
-        <> uri.percent_encode(role_slug)
-        <> "/permissions/"
-        <> uri.percent_encode(permission_slug),
+      <> organizations_path
+      <> "/"
+      <> uri.percent_encode(organization_id)
+      <> "/roles/"
+      <> uri.percent_encode(role_slug)
+      <> "/permissions/"
+      <> uri.percent_encode(permission_slug),
     )
     |> result.map_error(fn(_) {
       HttpError("Invalid WorkOS organization role permission endpoint URL")
@@ -569,7 +600,9 @@ pub fn remove_organization_permission(
 pub fn parse_role_json(body: String) -> Result(Role, WorkosError) {
   use dynamic <- result.try(
     json.parse(body, decode.dynamic)
-    |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }),
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
   )
 
   decode.run(dynamic, role_decoder())
@@ -579,11 +612,15 @@ pub fn parse_role_json(body: String) -> Result(Role, WorkosError) {
 pub fn parse_role_list_json(body: String) -> Result(RoleList, WorkosError) {
   use dynamic <- result.try(
     json.parse(body, decode.dynamic)
-    |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }),
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
   )
 
   decode.run(dynamic, role_list_decoder())
-  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS role list payload") })
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS role list payload")
+  })
 }
 
 fn role_list_decoder() -> decode.Decoder(RoleList) {
@@ -600,9 +637,19 @@ fn role_list_decoder() -> decode.Decoder(RoleList) {
   decode.success(RoleList(data: data, before: before, after: after))
 }
 
-fn list_metadata_decoder() -> decode.Decoder(#(option.Option(String), option.Option(String))) {
-  use before <- decode.optional_field("before", option.None, decode.optional(decode.string))
-  use after <- decode.optional_field("after", option.None, decode.optional(decode.string))
+fn list_metadata_decoder() -> decode.Decoder(
+  #(option.Option(String), option.Option(String)),
+) {
+  use before <- decode.optional_field(
+    "before",
+    option.None,
+    decode.optional(decode.string),
+  )
+  use after <- decode.optional_field(
+    "after",
+    option.None,
+    decode.optional(decode.string),
+  )
   decode.success(#(before, after))
 }
 
@@ -616,7 +663,11 @@ fn role_decoder() -> decode.Decoder(Role) {
     decode.optional(decode.string),
   )
   use role_type <- decode.field("type", decode.string)
-  use permissions <- decode.optional_field("permissions", [], decode.list(decode.string))
+  use permissions <- decode.optional_field(
+    "permissions",
+    [],
+    decode.list(decode.string),
+  )
   use created_at <- decode.field("created_at", decode.string)
   use updated_at <- decode.field("updated_at", decode.string)
   decode.success(Role(
@@ -669,13 +720,21 @@ fn decode_error_detail(body: String) -> String {
 }
 
 fn error_response_decoder() -> decode.Decoder(String) {
-  use error <- decode.optional_field("error", option.None, decode.optional(decode.string))
+  use error <- decode.optional_field(
+    "error",
+    option.None,
+    decode.optional(decode.string),
+  )
   use description <- decode.optional_field(
     "error_description",
     option.None,
     decode.optional(decode.string),
   )
-  use message <- decode.optional_field("message", option.None, decode.optional(decode.string))
+  use message <- decode.optional_field(
+    "message",
+    option.None,
+    decode.optional(decode.string),
+  )
 
   let parts = []
   let parts = case error {

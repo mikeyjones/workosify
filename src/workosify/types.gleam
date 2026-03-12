@@ -1,5 +1,5 @@
-import gleam/option.{type Option}
 import gleam/json
+import gleam/option.{type Option}
 
 pub type WorkosError {
   ConfigError(detail: String)
@@ -12,10 +12,7 @@ pub type WorkosError {
 }
 
 pub type AuthCodeExchange {
-  AuthCodeExchange(
-    code: String,
-    code_verifier: Option(String),
-  )
+  AuthCodeExchange(code: String, code_verifier: Option(String))
 }
 
 pub type User {
@@ -28,11 +25,7 @@ pub type User {
 }
 
 pub type Organization {
-  Organization(
-    id: String,
-    name: Option(String),
-    slug: Option(String),
-  )
+  Organization(id: String, name: Option(String), slug: Option(String))
 }
 
 pub type OrganizationMembership {
@@ -87,10 +80,7 @@ pub type ExchangeRefreshTokenForSession {
 }
 
 pub type GetLogoutUrl {
-  GetLogoutUrl(
-    session_id: String,
-    return_to: Option(String),
-  )
+  GetLogoutUrl(session_id: String, return_to: Option(String))
 }
 
 pub type GetLogoutUrlFromSessionCookie {
@@ -131,18 +121,11 @@ pub type GetLogoutUrlFromSealedSession {
 }
 
 pub type SealedSessionRefreshResult {
-  SealedSessionRefreshResult(
-    session: SessionData,
-    sealed_session: String,
-  )
+  SealedSessionRefreshResult(session: SessionData, sealed_session: String)
 }
 
 pub type AuthorizationUrlInput {
-  AuthorizationUrlInput(
-    client_id: String,
-    redirect_url: String,
-    state: String,
-  )
+  AuthorizationUrlInput(client_id: String, redirect_url: String, state: String)
 }
 
 pub type VerifyAccessTokenInput {
@@ -216,24 +199,15 @@ pub type SendInvitation {
 }
 
 pub type ListInvitations {
-  ListInvitations(
-    email: Option(String),
-    organization_id: Option(String),
-  )
+  ListInvitations(email: Option(String), organization_id: Option(String))
 }
 
 pub type ResendInvitation {
-  ResendInvitation(
-    invitation_id: String,
-    locale: Option(String),
-  )
+  ResendInvitation(invitation_id: String, locale: Option(String))
 }
 
 pub type ApiKeyOwner {
-  ApiKeyOwner(
-    owner_type: String,
-    id: String,
-  )
+  ApiKeyOwner(owner_type: String, id: String)
 }
 
 pub type ApiKey {
@@ -251,11 +225,7 @@ pub type ApiKey {
 }
 
 pub type ApiKeyList {
-  ApiKeyList(
-    data: List(ApiKey),
-    before: Option(String),
-    after: Option(String),
-  )
+  ApiKeyList(data: List(ApiKey), before: Option(String), after: Option(String))
 }
 
 pub type CreateApiKeyForOrganization {
@@ -302,26 +272,15 @@ pub type Role {
 }
 
 pub type RoleList {
-  RoleList(
-    data: List(Role),
-    before: Option(String),
-    after: Option(String),
-  )
+  RoleList(data: List(Role), before: Option(String), after: Option(String))
 }
 
 pub type CreateRole {
-  CreateRole(
-    slug: String,
-    name: String,
-    description: Option(String),
-  )
+  CreateRole(slug: String, name: String, description: Option(String))
 }
 
 pub type UpdateRole {
-  UpdateRole(
-    name: Option(String),
-    description: Option(String),
-  )
+  UpdateRole(name: Option(String), description: Option(String))
 }
 
 pub type Permission {
@@ -345,18 +304,11 @@ pub type PermissionList {
 }
 
 pub type CreatePermission {
-  CreatePermission(
-    slug: String,
-    name: String,
-    description: Option(String),
-  )
+  CreatePermission(slug: String, name: String, description: Option(String))
 }
 
 pub type UpdatePermission {
-  UpdatePermission(
-    name: Option(String),
-    description: Option(String),
-  )
+  UpdatePermission(name: Option(String), description: Option(String))
 }
 
 pub type FgaResource {
@@ -402,23 +354,15 @@ pub type FgaWarrantList {
 }
 
 pub type CreateFgaResource {
-  CreateFgaResource(
-    resource: FgaResource,
-  )
+  CreateFgaResource(resource: FgaResource)
 }
 
 pub type UpdateFgaResource {
-  UpdateFgaResource(
-    resource: FgaResource,
-    meta: json.Json,
-  )
+  UpdateFgaResource(resource: FgaResource, meta: json.Json)
 }
 
 pub type BatchWriteFgaResources {
-  BatchWriteFgaResources(
-    op: String,
-    resources: List(FgaResource),
-  )
+  BatchWriteFgaResources(op: String, resources: List(FgaResource))
 }
 
 pub type WriteFgaWarrant {
@@ -449,11 +393,7 @@ pub type CheckFgaInput {
 }
 
 pub type FgaCheckResult {
-  FgaCheckResult(
-    result: String,
-    is_implicit: Bool,
-    warrant_token: String,
-  )
+  FgaCheckResult(result: String, is_implicit: Bool, warrant_token: String)
 }
 
 pub type QueryFgaInput {
@@ -509,10 +449,7 @@ pub type ManagedUserList {
 }
 
 pub type Impersonator {
-  Impersonator(
-    email: Option(String),
-    reason: Option(String),
-  )
+  Impersonator(email: Option(String), reason: Option(String))
 }
 
 pub type AuthenticationResponse {
@@ -555,10 +492,7 @@ pub type UpdateUser {
 }
 
 pub type ListUsers {
-  ListUsers(
-    email: Option(String),
-    organization_id: Option(String),
-  )
+  ListUsers(email: Option(String), organization_id: Option(String))
 }
 
 pub type AuthenticateWithCode {
@@ -647,10 +581,7 @@ pub type OrganizationDomain {
 }
 
 pub type OrganizationDomainInput {
-  OrganizationDomainInput(
-    domain: String,
-    state: String,
-  )
+  OrganizationDomainInput(domain: String, state: String)
 }
 
 pub type CreateOrganization {

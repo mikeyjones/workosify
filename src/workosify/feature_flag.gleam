@@ -10,8 +10,8 @@ import gleam/string
 import gleam/uri
 import workosify/config.{type Config}
 import workosify/types.{
-  type FeatureFlag, type FeatureFlagList, type WorkosError,
-  DecodeError, FeatureFlag, FeatureFlagList, HttpError,
+  type FeatureFlag, type FeatureFlagList, type WorkosError, DecodeError,
+  FeatureFlag, FeatureFlagList, HttpError,
 }
 
 const feature_flags_path = "/feature-flags"

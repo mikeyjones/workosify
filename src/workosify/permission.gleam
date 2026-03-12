@@ -1,4 +1,4 @@
-import gleam/dynamic/decode as decode
+import gleam/dynamic/decode
 import gleam/http
 import gleam/http/request
 import gleam/httpc
@@ -20,7 +20,9 @@ const permissions_path = "/authorization/permissions"
 pub fn list(config: Config) -> Result(PermissionList, WorkosError) {
   use req <- result.try(
     request.to(config.api_base_url <> permissions_path)
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS permissions endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS permissions endpoint URL")
+    }),
   )
 
   let req =
@@ -43,10 +45,17 @@ pub fn list(config: Config) -> Result(PermissionList, WorkosError) {
   parse_permission_list_json(response.body)
 }
 
-pub fn get_by_slug(config: Config, slug: String) -> Result(Permission, WorkosError) {
+pub fn get_by_slug(
+  config: Config,
+  slug: String,
+) -> Result(Permission, WorkosError) {
   use req <- result.try(
-    request.to(config.api_base_url <> permissions_path <> "/" <> uri.percent_encode(slug))
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS permission endpoint URL") }),
+    request.to(
+      config.api_base_url <> permissions_path <> "/" <> uri.percent_encode(slug),
+    )
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS permission endpoint URL")
+    }),
   )
 
   let req =
@@ -75,7 +84,9 @@ pub fn create(
 ) -> Result(Permission, WorkosError) {
   use req <- result.try(
     request.to(config.api_base_url <> permissions_path)
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS permissions endpoint URL") }),
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS permissions endpoint URL")
+    }),
   )
 
   let body =
@@ -112,8 +123,12 @@ pub fn update(
   input: UpdatePermission,
 ) -> Result(Permission, WorkosError) {
   use req <- result.try(
-    request.to(config.api_base_url <> permissions_path <> "/" <> uri.percent_encode(slug))
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS permission endpoint URL") }),
+    request.to(
+      config.api_base_url <> permissions_path <> "/" <> uri.percent_encode(slug),
+    )
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS permission endpoint URL")
+    }),
   )
 
   let body =
@@ -147,8 +162,12 @@ pub fn update(
 
 pub fn delete(config: Config, slug: String) -> Result(Nil, WorkosError) {
   use req <- result.try(
-    request.to(config.api_base_url <> permissions_path <> "/" <> uri.percent_encode(slug))
-    |> result.map_error(fn(_) { HttpError("Invalid WorkOS permission endpoint URL") }),
+    request.to(
+      config.api_base_url <> permissions_path <> "/" <> uri.percent_encode(slug),
+    )
+    |> result.map_error(fn(_) {
+      HttpError("Invalid WorkOS permission endpoint URL")
+    }),
   )
 
   let req =
@@ -172,21 +191,31 @@ pub fn delete(config: Config, slug: String) -> Result(Nil, WorkosError) {
 pub fn parse_permission_json(body: String) -> Result(Permission, WorkosError) {
   use dynamic <- result.try(
     json.parse(body, decode.dynamic)
-    |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }),
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
   )
 
   decode.run(dynamic, permission_decoder())
-  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS permission payload") })
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS permission payload")
+  })
 }
 
-pub fn parse_permission_list_json(body: String) -> Result(PermissionList, WorkosError) {
+pub fn parse_permission_list_json(
+  body: String,
+) -> Result(PermissionList, WorkosError) {
   use dynamic <- result.try(
     json.parse(body, decode.dynamic)
-    |> result.map_error(fn(_) { DecodeError("WorkOS response was not valid JSON") }),
+    |> result.map_error(fn(_) {
+      DecodeError("WorkOS response was not valid JSON")
+    }),
   )
 
   decode.run(dynamic, permission_list_decoder())
-  |> result.map_error(fn(_) { DecodeError("Unexpected WorkOS permission list payload") })
+  |> result.map_error(fn(_) {
+    DecodeError("Unexpected WorkOS permission list payload")
+  })
 }
 
 fn permission_list_decoder() -> decode.Decoder(PermissionList) {
@@ -203,9 +232,19 @@ fn permission_list_decoder() -> decode.Decoder(PermissionList) {
   decode.success(PermissionList(data: data, before: before, after: after))
 }
 
-fn list_metadata_decoder() -> decode.Decoder(#(option.Option(String), option.Option(String))) {
-  use before <- decode.optional_field("before", option.None, decode.optional(decode.string))
-  use after <- decode.optional_field("after", option.None, decode.optional(decode.string))
+fn list_metadata_decoder() -> decode.Decoder(
+  #(option.Option(String), option.Option(String)),
+) {
+  use before <- decode.optional_field(
+    "before",
+    option.None,
+    decode.optional(decode.string),
+  )
+  use after <- decode.optional_field(
+    "after",
+    option.None,
+    decode.optional(decode.string),
+  )
   decode.success(#(before, after))
 }
 
@@ -270,13 +309,21 @@ fn decode_error_detail(body: String) -> String {
 }
 
 fn error_response_decoder() -> decode.Decoder(String) {
-  use error <- decode.optional_field("error", option.None, decode.optional(decode.string))
+  use error <- decode.optional_field(
+    "error",
+    option.None,
+    decode.optional(decode.string),
+  )
   use description <- decode.optional_field(
     "error_description",
     option.None,
     decode.optional(decode.string),
   )
-  use message <- decode.optional_field("message", option.None, decode.optional(decode.string))
+  use message <- decode.optional_field(
+    "message",
+    option.None,
+    decode.optional(decode.string),
+  )
 
   let parts = []
   let parts = case error {

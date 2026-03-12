@@ -20,39 +20,36 @@ import workosify/types.{
   type AuthenticateWithMagicAuth, type AuthenticateWithOrganizationSelection,
   type AuthenticateWithPassword, type AuthenticateWithRefreshToken,
   type AuthenticateWithTotp, type AuthenticationResponse,
-  type AuthorizationUrlInput, type CreateApiKeyForOrganization,
-  type CreateOrganization, type CreatePermission, type CreateRole, type CreateUser,
-  type CreateFgaResource,
-  type ExchangeCodeForSession,
+  type AuthorizationUrlInput, type BatchWriteFgaResources, type CheckFgaInput,
+  type CheckFgaWarrant, type CreateApiKeyForOrganization, type CreateFgaResource,
+  type CreateOrganization, type CreatePermission, type CreateRole,
+  type CreateUser, type ExchangeCodeForSession,
   type ExchangeRefreshTokenForSession, type FeatureFlag, type FeatureFlagList,
   type FgaCheckResult, type FgaQueryResultList, type FgaResource,
-  type FgaResourceList, type FgaSubject, type FgaWarrantList,
-  type GetLogoutUrl, type GetLogoutUrlFromSealedSession,
-  type GetLogoutUrlFromSessionCookie, type Invitation, type InvitationList,
-  type JwtClaims, type ListInvitations, type ListUsers, type LoadSealedSession,
-  type ManagedOrganization, type ManagedOrganizationList, type ManagedUser,
-  type ManagedUserList, type OrganizationDomainInput, type Permission,
-  type PermissionList, type QueryFgaInput, type RefreshSealedSession,
-  type ResendInvitation, type Role, type RoleList, type UpdateFgaResource,
-  type SealedSessionRefreshResult, type SendInvitation, type SessionData,
-  type UpdateOrganization, type UpdatePermission, type UpdateRole,
-  type UpdateUser, type WriteFgaWarrant, type BatchWriteFgaResources,
-  type CheckFgaInput, type CheckFgaWarrant,
-  type VerifyAccessTokenInput, type WorkosError, AuthenticateRequestInput,
-  AuthenticateWithCode, AuthenticateWithEmailVerification,
-  AuthenticateWithMagicAuth, AuthenticateWithOrganizationSelection,
-  AuthenticateWithPassword, AuthenticateWithRefreshToken, AuthenticateWithTotp,
-  AuthorizationUrlInput, ConfigError, CreateApiKeyForOrganization,
-  CreateOrganization, CreatePermission, CreateRole, CreateUser,
-  CreateFgaResource,
-  ExchangeCodeForSession,
-  ExchangeRefreshTokenForSession, GetLogoutUrl, GetLogoutUrlFromSealedSession,
-  GetLogoutUrlFromSessionCookie, ListInvitations, ListUsers, LoadSealedSession,
-  OrganizationDomainInput, RefreshSealedSession, ResendInvitation, FgaResource,
-  FgaSubject, WriteFgaWarrant, UpdateFgaResource, BatchWriteFgaResources,
-  CheckFgaInput, CheckFgaWarrant, QueryFgaInput,
-  SendInvitation, UpdateOrganization, UpdatePermission, UpdateRole, UpdateUser,
-  VerifyAccessTokenInput,
+  type FgaResourceList, type FgaSubject, type FgaWarrantList, type GetLogoutUrl,
+  type GetLogoutUrlFromSealedSession, type GetLogoutUrlFromSessionCookie,
+  type Invitation, type InvitationList, type JwtClaims, type ListInvitations,
+  type ListUsers, type LoadSealedSession, type ManagedOrganization,
+  type ManagedOrganizationList, type ManagedUser, type ManagedUserList,
+  type OrganizationDomainInput, type Permission, type PermissionList,
+  type QueryFgaInput, type RefreshSealedSession, type ResendInvitation,
+  type Role, type RoleList, type SealedSessionRefreshResult, type SendInvitation,
+  type SessionData, type UpdateFgaResource, type UpdateOrganization,
+  type UpdatePermission, type UpdateRole, type UpdateUser,
+  type VerifyAccessTokenInput, type WorkosError, type WriteFgaWarrant,
+  AuthenticateRequestInput, AuthenticateWithCode,
+  AuthenticateWithEmailVerification, AuthenticateWithMagicAuth,
+  AuthenticateWithOrganizationSelection, AuthenticateWithPassword,
+  AuthenticateWithRefreshToken, AuthenticateWithTotp, AuthorizationUrlInput,
+  BatchWriteFgaResources, CheckFgaInput, CheckFgaWarrant, ConfigError,
+  CreateApiKeyForOrganization, CreateFgaResource, CreateOrganization,
+  CreatePermission, CreateRole, CreateUser, ExchangeCodeForSession,
+  ExchangeRefreshTokenForSession, FgaResource, FgaSubject, GetLogoutUrl,
+  GetLogoutUrlFromSealedSession, GetLogoutUrlFromSessionCookie, ListInvitations,
+  ListUsers, LoadSealedSession, OrganizationDomainInput, QueryFgaInput,
+  RefreshSealedSession, ResendInvitation, SendInvitation, UpdateFgaResource,
+  UpdateOrganization, UpdatePermission, UpdateRole, UpdateUser,
+  VerifyAccessTokenInput, WriteFgaWarrant,
 }
 import workosify/user
 
@@ -156,10 +153,12 @@ pub type RoleManagement {
     update_environment_role: fn(String, UpdateRole) -> Result(Role, WorkosError),
     set_environment_role_permissions: fn(String, List(String)) ->
       Result(Role, WorkosError),
-    add_environment_role_permission: fn(String, String) -> Result(Role, WorkosError),
+    add_environment_role_permission: fn(String, String) ->
+      Result(Role, WorkosError),
     list_organization_roles: fn(String) -> Result(RoleList, WorkosError),
     get_organization_role: fn(String, String) -> Result(Role, WorkosError),
-    create_organization_role: fn(String, CreateRole) -> Result(Role, WorkosError),
+    create_organization_role: fn(String, CreateRole) ->
+      Result(Role, WorkosError),
     update_organization_role: fn(String, String, UpdateRole) ->
       Result(Role, WorkosError),
     delete_organization_role: fn(String, String) -> Result(Nil, WorkosError),
@@ -177,7 +176,8 @@ pub type PermissionManagement {
     list_permissions: fn() -> Result(PermissionList, WorkosError),
     get_permission: fn(String) -> Result(Permission, WorkosError),
     create_permission: fn(CreatePermission) -> Result(Permission, WorkosError),
-    update_permission: fn(String, UpdatePermission) -> Result(Permission, WorkosError),
+    update_permission: fn(String, UpdatePermission) ->
+      Result(Permission, WorkosError),
     delete_permission: fn(String) -> Result(Nil, WorkosError),
   )
 }
@@ -191,12 +191,15 @@ pub type FgaManagement {
       option.Option(String),
       option.Option(Int),
       option.Option(String),
-    ) -> Result(FgaResourceList, WorkosError),
+    ) ->
+      Result(FgaResourceList, WorkosError),
     update_resource: fn(UpdateFgaResource) -> Result(FgaResource, WorkosError),
     delete_resource: fn(String, String) -> Result(Nil, WorkosError),
-    batch_write_resources: fn(BatchWriteFgaResources) -> Result(List(FgaResource), WorkosError),
+    batch_write_resources: fn(BatchWriteFgaResources) ->
+      Result(List(FgaResource), WorkosError),
     write_warrant: fn(WriteFgaWarrant) -> Result(String, WorkosError),
-    batch_write_warrants: fn(List(WriteFgaWarrant)) -> Result(String, WorkosError),
+    batch_write_warrants: fn(List(WriteFgaWarrant)) ->
+      Result(String, WorkosError),
     list_warrants: fn(
       option.Option(String),
       option.Option(String),
@@ -206,12 +209,11 @@ pub type FgaManagement {
       option.Option(String),
       option.Option(Int),
       option.Option(String),
-    ) -> Result(FgaWarrantList, WorkosError),
+    ) ->
+      Result(FgaWarrantList, WorkosError),
     check: fn(CheckFgaInput) -> Result(FgaCheckResult, WorkosError),
-    check_batch: fn(List(CheckFgaWarrant), option.Option(Bool)) -> Result(
-      List(FgaCheckResult),
-      WorkosError,
-    ),
+    check_batch: fn(List(CheckFgaWarrant), option.Option(Bool)) ->
+      Result(List(FgaCheckResult), WorkosError),
     query: fn(QueryFgaInput) -> Result(FgaQueryResultList, WorkosError),
   )
 }
@@ -559,7 +561,11 @@ pub fn fga_resource_input(
   resource_id: String,
   meta: option.Option(json.Json),
 ) -> FgaResource {
-  FgaResource(resource_type: resource_type, resource_id: resource_id, meta: meta)
+  FgaResource(
+    resource_type: resource_type,
+    resource_id: resource_id,
+    meta: meta,
+  )
 }
 
 pub fn fga_subject_input(
@@ -567,14 +573,21 @@ pub fn fga_subject_input(
   resource_id: String,
   relation: option.Option(String),
 ) -> FgaSubject {
-  FgaSubject(resource_type: resource_type, resource_id: resource_id, relation: relation)
+  FgaSubject(
+    resource_type: resource_type,
+    resource_id: resource_id,
+    relation: relation,
+  )
 }
 
 pub fn create_fga_resource_input(resource: FgaResource) -> CreateFgaResource {
   CreateFgaResource(resource: resource)
 }
 
-pub fn update_fga_resource_input(resource: FgaResource, meta: json.Json) -> UpdateFgaResource {
+pub fn update_fga_resource_input(
+  resource: FgaResource,
+  meta: json.Json,
+) -> UpdateFgaResource {
   UpdateFgaResource(resource: resource, meta: meta)
 }
 
@@ -607,7 +620,12 @@ pub fn check_fga_warrant_input(
   subject: FgaSubject,
   context: option.Option(json.Json),
 ) -> CheckFgaWarrant {
-  CheckFgaWarrant(resource: resource, relation: relation, subject: subject, context: context)
+  CheckFgaWarrant(
+    resource: resource,
+    relation: relation,
+    subject: subject,
+    context: context,
+  )
 }
 
 pub fn check_fga_input(
@@ -1159,7 +1177,10 @@ fn role_management(api_key: String) -> RoleManagement {
       use cfg <- result.try(config_for(api_key, option.None))
       role.set_environment_permissions(cfg, role_slug, permissions)
     },
-    add_environment_role_permission: fn(role_slug: String, permission_slug: String) {
+    add_environment_role_permission: fn(
+      role_slug: String,
+      permission_slug: String,
+    ) {
       use cfg <- result.try(config_for(api_key, option.None))
       role.add_environment_permission(cfg, role_slug, permission_slug)
     },
@@ -1193,7 +1214,12 @@ fn role_management(api_key: String) -> RoleManagement {
       permissions: List(String),
     ) {
       use cfg <- result.try(config_for(api_key, option.None))
-      role.set_organization_permissions(cfg, organization_id, role_slug, permissions)
+      role.set_organization_permissions(
+        cfg,
+        organization_id,
+        role_slug,
+        permissions,
+      )
     },
     add_organization_role_permission: fn(
       organization_id: String,

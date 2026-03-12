@@ -164,7 +164,11 @@ pub fn authorization_url_contains_core_params_test() {
     )
 
   let url =
-    session.authorization_url(config, "http://localhost:8000/callback", "state_abc")
+    session.authorization_url(
+      config,
+      "http://localhost:8000/callback",
+      "state_abc",
+    )
 
   assert string.contains(url, "client_id=client_123")
   assert string.contains(url, "response_type=code")
@@ -184,7 +188,11 @@ pub fn authorization_url_includes_scope_when_configured_test() {
     |> result.map(config.with_scope(_, option.Some("openid profile email")))
 
   let url =
-    session.authorization_url(config, "http://localhost:8000/callback", "state_abc")
+    session.authorization_url(
+      config,
+      "http://localhost:8000/callback",
+      "state_abc",
+    )
 
   assert string.contains(url, "scope=openid%20profile%20email")
 }
