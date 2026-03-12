@@ -1,3 +1,4 @@
+import gleam/dict
 import gleam/dynamic/decode as decode
 import gleam/http
 import gleam/http/request
@@ -454,8 +455,10 @@ fn fga_resource_list_decoder() -> decode.Decoder(FgaResourceList) {
 fn fga_resource_decoder() -> decode.Decoder(FgaResource) {
   use resource_type <- decode.field("resource_type", decode.string)
   use resource_id <- decode.field("resource_id", decode.string)
-  use _ <- decode.optional_field("meta", option.None, decode.optional(decode.dynamic))
-  let meta = option.None
+  use meta <- decode.optional_field("meta", option.None, decode.optional(decode.dict(decode.string, decode.string)))
+  let meta = option.map(meta, fn(m) {
+    json.object(dict.to_list(m) |> list.map(fn(pair) { #(pair.0, json.string(pair.1)) }))
+  })
   decode.success(FgaResource(resource_type: resource_type, resource_id: resource_id, meta: meta))
 }
 
@@ -508,8 +511,10 @@ fn fga_query_result_decoder() -> decode.Decoder(FgaQueryResult) {
   use relation <- decode.field("relation", decode.string)
   use warrant <- decode.field("warrant", fga_warrant_decoder())
   use is_implicit <- decode.field("is_implicit", decode.bool)
-  use _ <- decode.optional_field("meta", option.None, decode.optional(decode.dynamic))
-  let meta = option.None
+  use meta <- decode.optional_field("meta", option.None, decode.optional(decode.dict(decode.string, decode.string)))
+  let meta = option.map(meta, fn(m) {
+    json.object(dict.to_list(m) |> list.map(fn(pair) { #(pair.0, json.string(pair.1)) }))
+  })
   decode.success(FgaQueryResult(
     resource_type: resource_type,
     resource_id: resource_id,
